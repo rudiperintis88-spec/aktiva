@@ -4,11 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Daftar Aktiva Tetap</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 /* Laporan audit: pita judul, ringkasan, lalu tabel lebar dengan kolom nama yang menempel di kiri */
-:root{--bg:#f3f6f7;--surface:#fff;--ink:#16222a;--muted:#5b6a72;--line:#d8e0e4;--accent:#0b5c66;--accent-soft:#dcedef;--head:#e6edf0;--sub:#eef4f5;--total:#0b3b42;--total-ink:#fff;--warn:#8a5200;--warn-bg:#fdf0d9;--ok:#1d6b3a;--ok-bg:#e1f2e6;--edit:#fff6cc;--font:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;color-scheme:light}
+:root{--bg:#fbfbfc;--surface:#fff;--ink:#111418;--muted:#6b7280;--line:#e5e7eb;--accent:#2563eb;--accent-soft:#e8effd;--head:#f3f4f6;--sub:#f7f8fa;--total:#111827;--total-ink:#fff;--warn:#8a5200;--warn-bg:#fdf0d9;--ok:#1d6b3a;--ok-bg:#e1f2e6;--edit:#fff6cc;--font:Inter,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;--serif:'Iowan Old Style','Palatino Linotype',Palatino,'Book Antiqua',Georgia,serif;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--red:#dc2626;--red-bg:#fef2f2;color-scheme:light}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f171b;--surface:#151f24;--ink:#e3eaed;--muted:#93a3ab;--line:#2a373e;--accent:#5cc0cc;--accent-soft:#17353a;--head:#1b2a30;--sub:#182429;--total:#0d2a30;--total-ink:#e3eaed;--warn:#f0b95a;--warn-bg:#2f2512;--ok:#7ccf98;--ok-bg:#16301f;--edit:#3a3414;color-scheme:dark}}
 :root[data-theme="dark"]{--bg:#0f171b;--surface:#151f24;--ink:#e3eaed;--muted:#93a3ab;--line:#2a373e;--accent:#5cc0cc;--accent-soft:#17353a;--head:#1b2a30;--sub:#182429;--total:#0d2a30;--total-ink:#e3eaed;--warn:#f0b95a;--warn-bg:#2f2512;--ok:#7ccf98;--ok-bg:#16301f;--edit:#3a3414;color-scheme:dark}
 *{box-sizing:border-box}
@@ -22,29 +20,50 @@ button,select,input{font:inherit;color:inherit}
 <body>
 <header class="top">
 <style>
-.top{max-width:1500px;margin:0 auto;padding:20px 16px 8px;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:flex-end;justify-content:space-between}
-.top h1{font-size:24px;font-weight:600;letter-spacing:-.01em}
-.top p{margin:2px 0 0;color:var(--muted)}
-.src{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:12px;color:var(--muted)}
-.chip{padding:3px 9px;border-radius:99px;background:var(--accent-soft);color:var(--accent);font-weight:500}
-.chip.warn{background:var(--warn-bg);color:var(--warn)}
-.btn{border:1px solid var(--line);background:var(--surface);border-radius:6px;padding:5px 10px;cursor:pointer}
+.top{max-width:1500px;margin:0 auto;padding:44px 24px 18px;display:flex;flex-wrap:wrap;gap:14px 28px;align-items:flex-start;justify-content:space-between;border-bottom:1px solid var(--line)}
+.top h1{font:700 38px/1.1 var(--serif);letter-spacing:-.02em}
+.top p{margin:6px 0 0;color:var(--muted);font-size:15px}
+.srcbox{display:flex;flex-direction:column;align-items:flex-end;gap:10px}
+.src{display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:flex-end;color:var(--muted);font-size:15px}
+.live{display:inline-flex;align-items:center;gap:10px;border:0;background:none;padding:2px 0;cursor:pointer;color:var(--muted);text-align:left}
+.live:hover .ico{filter:brightness(1.1)}
+.live b{color:var(--ink)}
+.live.warn{color:var(--warn)}
+.ico{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:8px;background:var(--accent);color:#fff;flex:none}
+.live.warn .ico{background:var(--warn)}
+.ico svg,.rf svg{width:16px;height:16px}
+.rf{display:inline-flex;align-items:center;gap:10px;border:1px solid var(--line);background:var(--accent-soft);color:var(--ink);border-radius:12px;padding:10px 22px 10px 12px;font-weight:600;font-size:16px;cursor:pointer}
+.rf .ico{width:32px;height:32px}
+.rf:hover{border-color:var(--accent)}
+.rf[disabled]{opacity:.7;cursor:progress}
+.rf.spin svg{animation:sp .8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.srcline{margin:0!important;font-size:15px;color:var(--muted)}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:8px 14px;cursor:pointer}
 .btn:hover{border-color:var(--accent)}
+@media (max-width:700px){.top h1{font-size:30px}.srcbox{align-items:flex-start}.src{justify-content:flex-start}}
 </style>
 <div>
 <h1>Daftar Aktiva Tetap</h1>
-<p>Cabang Gatsu &middot; ( Dalam Rupiah )</p>
+<p id="perLine">Cabang Gatsu</p>
 </div>
-<div class="src"><span class="chip" id="srcChip">Memuat data</span><button class="btn" id="reload" type="button">Muat ulang dari sheet</button><button class="btn" id="copyTop" type="button" hidden>Salin angka untuk sheet</button></div>
+<div class="srcbox">
+<div class="src">
+<button class="live warn" id="srcChip" type="button" title="Klik untuk rincian status"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 3v6h-6"/></svg></span><span id="srcTxt">Memuat data</span></button>
+<button class="rf" id="reload" type="button" title="Baca ulang data dari sheet sekarang"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 3v6h-6"/></svg></span>Refresh</button>
+<button class="btn" id="copyTop" type="button" hidden>Salin angka untuk sheet</button>
+</div>
+<p class="srcline" id="srcLine"></p>
+</div>
 </header>
 
 <main class="wrap">
 <style>
-.wrap{max-width:1500px;margin:0 auto;padding:8px 16px 40px;display:flex;flex-direction:column;gap:16px}
+.wrap{max-width:1500px;margin:0 auto;padding:22px 24px 48px;display:flex;flex-direction:column;gap:20px}
 .bar{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
 .bar label{color:var(--muted);font-size:12px}
 .years{display:flex;gap:6px;flex-wrap:wrap}
-.yr{border:1px solid var(--line);background:var(--surface);border-radius:6px;padding:6px 14px;cursor:pointer;font-weight:500}
+.yr{border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:8px 18px;cursor:pointer;font-weight:600}
 .yr small{display:block;font-weight:400;color:var(--muted);font-size:11px}
 .yr[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
 .yr[aria-pressed="true"] small{color:#d7eef1}
@@ -79,38 +98,89 @@ button,select,input{font:inherit;color:inherit}
 
 <section id="sumSec" aria-label="Ringkasan">
 <style>
-.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
-.tile{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:12px 14px}
-.tile span{display:block;color:var(--muted);font-size:12px}
-.tile b{display:block;font-size:20px;font-weight:600;margin-top:2px}
-.tile em{display:block;font-style:normal;color:var(--muted);font-size:12px;margin-top:2px}
-.rekap{margin-top:12px;background:var(--surface);border:1px solid var(--line);border-radius:8px;overflow-x:auto}
+.kpis{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:18px}
+@media (max-width:900px){.kpis{grid-template-columns:1fr}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;box-shadow:0 1px 2px rgba(16,24,40,.04)}
+button.card,.clk{cursor:pointer;text-align:left;font:inherit;color:inherit}
+button.card:hover,.clk:hover{border-color:var(--accent)}
+.hero{padding:40px 44px;background:linear-gradient(135deg,var(--sub),var(--surface));display:flex;flex-direction:column;justify-content:center;gap:14px;min-height:240px}
+.hero .lab{color:var(--muted);font-size:17px}
+.hero .big{font:700 clamp(36px,5.2vw,64px)/1.05 var(--serif);letter-spacing:-.02em;font-variant-numeric:lining-nums tabular-nums}
+.hero .sub{color:var(--ink);font-size:17px}
+.hero .sub code{font:600 16px var(--mono)}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.tile{padding:18px 22px;display:flex;flex-direction:column;gap:8px;min-height:116px;background:var(--surface)}
+.tile .lab{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:16px}
+.tile .dot{width:11px;height:11px;border-radius:50%;flex:none}
+.tile b{font:700 24px/1.15 var(--mono);letter-spacing:-.01em}
+.tile em{font-style:normal;color:var(--muted);font-size:15px}
+.tile.alert{background:var(--red-bg);border-color:#fecaca}
+.tile.alert b{color:var(--red)}
+.rekap{margin-top:18px;overflow-x:auto}
 .rekap table{border-collapse:collapse;width:100%;min-width:560px}
-.rekap th,.rekap td{padding:7px 12px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+.rekap th,.rekap td{padding:12px 18px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
 .rekap th:first-child,.rekap td:first-child{text-align:left}
-.rekap th{background:var(--head);font-weight:600;font-size:12px}
+.rekap th{background:var(--head);font-weight:600;font-size:13px;color:var(--muted)}
+.rekap tbody tr{cursor:pointer}
+.rekap tbody tr:hover td{background:var(--accent-soft)}
 .rekap tr:last-child td{border-bottom:0}
+.rekap td.m{font-family:var(--mono);font-size:13px}
 .bar2{display:inline-block;height:6px;border-radius:3px;background:var(--accent);vertical-align:middle;margin-left:8px}
 </style>
-<div class="tiles" id="tiles"></div>
-<div class="rekap"><table id="rekap"></table></div>
+<div class="kpis"><button class="card hero" id="hero" type="button"></button><div class="tiles" id="tiles"></div></div>
+<div class="card rekap"><table id="rekap"></table></div>
 </section>
+
+<dialog id="dlg" aria-labelledby="dTitle">
+<style>
+dialog{border:1px solid var(--line);border-radius:20px;padding:0;width:min(860px,94vw);max-height:88vh;background:var(--surface);color:var(--ink);box-shadow:0 24px 70px rgba(0,0,0,.28)}
+dialog::backdrop{background:rgba(15,23,42,.45)}
+.dh{display:flex;gap:12px;align-items:flex-start;padding:22px 26px 14px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--surface);z-index:2}
+.dh h2{font:700 24px/1.2 var(--serif)}
+.dh p{margin:4px 0 0;color:var(--muted);font-size:14px}
+.dh .sp{flex:1}
+.ib{border:1px solid var(--line);background:var(--surface);border-radius:10px;width:36px;height:36px;cursor:pointer;font-size:18px;line-height:1}
+.ib:hover{border-color:var(--accent)}
+.db{padding:18px 26px 26px;overflow:auto;max-height:calc(88vh - 90px)}
+.db h3{font-size:14px;margin:20px 0 8px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.kv{display:flex;flex-direction:column}
+.kv div{display:flex;justify-content:space-between;gap:20px;padding:9px 0;border-bottom:1px solid var(--line)}
+.kv div:last-child{border-bottom:0}
+.kv span{color:var(--muted)}
+.kv b{font-family:var(--mono);font-weight:600;text-align:right}
+.kv .t span{color:var(--ink);font-weight:600}
+.kv .t b{font-weight:700}
+.db p{margin:10px 0 0;color:var(--muted)}
+.db ul{margin:8px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:6px}
+.mt{width:100%;border-collapse:collapse}
+.mt th,.mt td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:right}
+.mt th:first-child,.mt td:first-child{text-align:left;white-space:normal}
+.mt th{font-size:12px;color:var(--muted);background:var(--head);position:sticky;top:0}
+.mt td.m{font-family:var(--mono);font-size:13px;white-space:nowrap}
+.mt tr.go{cursor:pointer}
+.mt tr.go:hover td{background:var(--accent-soft)}
+.mt tr.tt td{font-weight:700;background:var(--sub)}
+.tabs{max-height:52vh;overflow:auto;border:1px solid var(--line);border-radius:12px}
+</style>
+<div class="dh"><button class="ib" id="dBack" type="button" aria-label="Kembali" hidden>&larr;</button><div><h2 id="dTitle"></h2><p id="dSub"></p></div><span class="sp"></span><button class="ib" id="dClose" type="button" aria-label="Tutup">&times;</button></div>
+<div class="db" id="dBody"></div>
+</dialog>
 
 <section id="chkSec" aria-label="Pemeriksaan hitung">
 <style>
-.chk{border-radius:8px;border:1px solid var(--line);background:var(--surface);padding:12px 14px}
+.chk{padding:16px 22px;width:100%;display:block}
 .chk h2{font-size:15px;font-weight:600;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .chk ul{margin:10px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:5px}
 .chk .ok{background:var(--ok-bg);color:var(--ok)}
 .chk .bad{background:var(--warn-bg);color:var(--warn)}
 .chk p{margin:6px 0 0;color:var(--muted);font-size:12px}
 </style>
-<div class="chk" id="chk"></div>
+<button class="chk card clk" id="chk" type="button"></button>
 </section>
 
 <section aria-label="Daftar aktiva">
 <style>
-.tw{background:var(--surface);border:1px solid var(--line);border-radius:8px;overflow:auto;max-height:72vh}
+.tw{background:var(--surface);border:1px solid var(--line);border-radius:18px;overflow:auto;max-height:72vh}
 table.ak{border-collapse:separate;border-spacing:0;min-width:1700px;width:100%}
 .ak th,.ak td{padding:6px 10px;border-bottom:1px solid var(--line);white-space:nowrap;background:var(--surface)}
 .ak thead th{position:sticky;background:var(--head);font-weight:600;font-size:12px;text-align:center;z-index:3;border-bottom:1px solid var(--line)}
@@ -127,7 +197,9 @@ table.ak{border-collapse:separate;border-spacing:0;min-width:1700px;width:100%}
 .ak tr.sub td,.ak tr.prior td,.ak tr.inv td{background:var(--sub);font-weight:600}
 .ak tr.prior td{font-weight:400;color:var(--muted)}
 .ak tr.tot td{background:var(--total);color:var(--total-ink);font-weight:600}
-.ak tr.item:hover td{background:var(--accent-soft)}
+.ak tr.item:hover td,.ak tr.sub:hover td,.ak tr.inv:hover td,.ak tr.prior:hover td{background:var(--accent-soft)}
+.ak tbody tr[tabindex]{cursor:pointer}
+.ak tbody tr.tot:hover td{filter:brightness(1.25)}
 .note{margin:8px 2px 0;color:var(--muted);font-size:12px}
 .empty-state{padding:32px 16px;text-align:center;color:var(--muted)}
 .ed{width:100%;font:inherit;color:inherit;border:1px solid transparent;background:var(--edit);padding:2px 6px;border-radius:4px}
@@ -364,9 +436,8 @@ function setData(vals,src,when){
  state.years=parse(vals);state.src=src;state.when=when;
  const have=Object.keys(state.years).map(Number);
  if(!state.year||!have.includes(+state.year))state.year=String(Math.max(...have));
- const ch=$('srcChip');
- ch.textContent=src==='live'?'Sheet Aktiva, data langsung':'Salinan tersimpan '+when;
- ch.className='chip'+(src==='live'?'':' warn');
+ state.rows=vals.length;if(src==='live')state.reason='';
+ refreshChip();
  render();
 }
 function yearList(){
@@ -391,6 +462,8 @@ function render(){
  gs.forEach((g,i)=>{const o=el('option',null,g.title);o.value=String(i);gsel.append(o)});
  gsel.value=state.grp;
  genBox(Y,R);
+ $('perLine').textContent='Cabang Gatsu · Per : 31-'+MON[11]+'-'+Y+' · Dalam Rupiah'+(state.years[Y]?'':' · dihitung otomatis dari data '+(Y-1));
+ $('srcLine').textContent='Sumber: Sheet Aktiva, tab Gatsu ('+itemsOf(gs).length+' aktiva)';
  if(!rows.length){
   $('tiles').textContent='';$('rekap').textContent='';$('chk').textContent='';$('ak').textContent='';
   $('ak').append(el('div','empty-state','Belum ada data untuk tahun data '+Y+' dan tidak ada tahun sebelumnya yang bisa dipakai sebagai dasar hitungan.'));
@@ -422,13 +495,98 @@ function genBox(Y,R){
  b.append(ta);
 }
 function totalOf(gs,extra){return extra.total.n}
+const MON=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+const p2=n=>String(n).padStart(2,'0');
+function fmtTime(d){return d.getDate()+' '+MON[d.getMonth()]+' '+d.getFullYear()+', '+p2(d.getHours())+':'+p2(d.getMinutes())}
+function short(n){const a=Math.abs(n),g=n<0?'-':'';if(a>=1e9)return g+'Rp '+(a/1e9).toFixed(2).replace('.',',')+' M';if(a>=1e6)return g+'Rp '+Math.round(a/1e6)+' Jt';return g+'Rp '+fmt(a)}
+function itemsOf(gs){const o=[];gs.forEach(g=>g.items.forEach(r=>o.push({r,g})));return o}
+/* ---- popup ---- */
+const stack=[];
+function showTop(){const t=stack[stack.length-1],b=$('dBody');$('dTitle').textContent=t.title;$('dSub').textContent=t.sub||'';b.textContent='';b.append(t.body);$('dBack').hidden=stack.length<2;b.scrollTop=0}
+function openModal(title,sub,body,keep){
+ if(!keep)stack.length=0;stack.push({title,sub,body});showTop();
+ const d=$('dlg');if(!d.open){if(d.showModal)d.showModal();else d.setAttribute('open','')}
+}
+function kvList(rows){const k=el('div','kv');rows.forEach(r=>{const d=el('div',r[2]||'');d.append(el('span',null,r[0]),el('b',null,r[1]));k.append(d)});return k}
+function clickable(node,fn){node.onclick=fn;node.tabIndex=0;node.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();fn()}};return node}
+function metricTable(cols,rows,onRow,totalRow){
+ const w=el('div','tabs'),t=el('table','mt'),th=el('thead'),h=el('tr');
+ cols.forEach(c=>h.append(el('th',null,c)));th.append(h);t.append(th);
+ const tb=el('tbody');
+ rows.forEach(r=>{const tr=el('tr',onRow?'go':'');r.cells.forEach((v,i)=>tr.append(el('td',i?'m':null,v)));if(onRow)clickable(tr,()=>onRow(r));tb.append(tr)});
+ if(totalRow){const tr=el('tr','tt');totalRow.forEach((v,i)=>tr.append(el('td',i?'m':null,v)));tb.append(tr)}
+ t.append(tb);w.append(t);return w;
+}
+function explain(c,Y){
+ const F=pnum(c[5]),G=pnum(c[6]),H=pnum(c[7]),bln=pnum(c[19])||1;
+ if(!F)return 'Tanpa penyusutan (tanah atau aset tanpa masa manfaat).';
+ if(G===0)return F===20?'Tahun perolehan: harga perolehan ÷ 20 × (13 − bulan '+bln+') ÷ 12.':'Tahun perolehan: harga perolehan × 50% × (13 − bulan '+bln+') ÷ 12. Bulan perolehan dihitung penuh.';
+ if(F===20)return 'Garis lurus: harga perolehan ÷ 20 tahun, paling banyak sebesar nilai buku awal.';
+ if(H===0)return 'Masa manfaat sudah habis, tidak ada penyusutan lagi.';
+ if(H===1)return 'Tahun terakhir (Sisa 1): seluruh nilai buku awal dihapus.';
+ return 'Saldo menurun: 50% × nilai buku awal.';
+}
+function itemDetail(r,Y,keep){
+ const n=r.n,c=r.c,F=pnum(c[5]),b=el('div');
+ b.append(kvList([['Tahun perolehan',c[2]||'–'],['Unit',c[3]||'–'],['Cabang',c[18]||'–'],['Golongan',c[4]||'–'],['Masa manfaat (Max)',F?F+' tahun':'Tanpa penyusutan'],['Sudah disusutkan s/d '+(Y-1),F?(c[6]||'0')+' tahun':'–'],['Sisa',F?(c[7]||'0')+' tahun':'–']]));
+ b.append(el('h3',null,'Harga perolehan'));
+ b.append(kvList([['Per 01/01/'+Y,fmt(n[8])],['+ Penambahan '+Y,fmt(n[9])],['− Pengurangan '+Y,fmt(n[10])],['= Per 31/12/'+Y,fmt(n[11]),'t']]));
+ b.append(el('h3',null,'Penyusutan dan nilai buku'));
+ b.append(kvList([['Penyusutan s/d '+(Y-1),fmt(n[12])],['Nilai buku awal '+Y+' (harga per 31/12 − penyusutan s/d)',fmt(n[13])],['Penyusutan tahun '+Y,fmt(n[14])],['Pengurangan akumulasi',fmt(n[15])],['Akumulasi per 31/12/'+Y,fmt(n[16])],['Nilai buku per 31/12/'+Y,fmt(n[17]),'t']]));
+ b.append(el('p',null,explain(c,Y)));
+ openModal(c[1]||'Aktiva','Kode '+(r.key||'–')+' · tahun data '+Y,b,keep);
+}
+function groupDetail(g,Y,keep){
+ const b=el('div'),n=g.sub?g.sub.n:null;
+ if(n)b.append(kvList([['Harga perolehan per 31/12/'+Y,fmt(n[11])],['Akumulasi penyusutan',fmt(n[16])],['Penyusutan tahun '+Y,fmt(n[14])],['Nilai buku per 31/12/'+Y,fmt(n[17]),'t']]));
+ b.append(el('h3',null,g.items.length+' aktiva (klik baris untuk rincian)'));
+ b.append(metricTable(['Jenis aktiva','Harga','Penyusutan '+Y,'Nilai buku'],g.items.map(r=>({r,cells:[r.c[1],fmt(r.n[11]),fmt(r.n[14]),fmt(r.n[17])]})),x=>itemDetail(x.r,Y,true)));
+ openModal(g.title,'Per 31/12/'+Y,b,keep);
+}
+function metricDetail(idx,label,Y,gs,extra,keep){
+ const tot=extra.total.n[idx]||1,b=el('div');
+ b.append(el('h3',null,'Per kelompok (klik untuk rincian)'));
+ b.append(metricTable(['Kelompok',label,'Porsi'],gs.map(g=>({g,cells:[g.title,fmt(g.sub?g.sub.n[idx]:0),((g.sub?g.sub.n[idx]:0)/tot*100).toFixed(1).replace('.',',')+'%']})),x=>groupDetail(x.g,Y,true),['Total',fmt(extra.total.n[idx]),'']));
+ const top=itemsOf(gs).sort((a,c)=>c.r.n[idx]-a.r.n[idx]).slice(0,10).filter(x=>x.r.n[idx]>0);
+ if(top.length){b.append(el('h3',null,'10 aktiva terbesar'));b.append(metricTable(['Jenis aktiva',label],top.map(x=>({r:x.r,cells:[x.r.c[1],fmt(x.r.n[idx])]})),x=>itemDetail(x.r,Y,true)))}
+ openModal(label,'Per 31/12/'+Y,b,keep);
+}
+function totalDetail(Y,gs,extra){
+ const b=el('div'),n=extra.total.n;
+ b.append(kvList([['Nilai buku awal '+Y,fmt(n[13])],['Penyusutan tahun '+Y,fmt(n[14])],['Nilai buku per 31/12/'+Y,fmt(n[17]),'t']]));
+ b.append(el('h3',null,'Per kelompok (klik untuk rincian)'));
+ const rows=gs.map(g=>{const x=g.sub?g.sub.n:new Array(21).fill(0);return{g,cells:[g.title,fmt(x[11]),fmt(x[16]),fmt(x[17])]}});
+ if(extra.inv)rows.push({inv:1,cells:['Investasi',fmt(extra.inv.n[11]),fmt(extra.inv.n[16]),fmt(extra.inv.n[17])]});
+ b.append(metricTable(['Kelompok','Harga','Akumulasi','Nilai buku'],rows,x=>x.g?groupDetail(x.g,Y,true):invDetail(Y,extra,true),['TOTAL AKTIVA',fmt(n[11]),fmt(n[16]),fmt(n[17])]));
+ openModal('Total aktiva','Per 31/12/'+Y,b);
+}
+function invDetail(Y,extra,keep){
+ const n=extra.inv.n,b=el('div'),gap=n[11]-n[16]-n[17];
+ b.append(kvList([['Harga perolehan',fmt(n[11])],['Akumulasi penyusutan',fmt(n[16])],['Nilai buku',fmt(n[17]),'t']]));
+ b.append(el('p',null,'Baris Investasi dibawa apa adanya dari sheet dan belum punya aturan penyusutan.'+(Math.abs(gap)>TOL?' Harga dikurangi akumulasi ('+fmt(n[11]-n[16])+') tidak sama dengan nilai buku ('+fmt(n[17])+'), selisih '+fmt(Math.abs(gap))+'.':'')));
+ openModal('Investasi','Per 31/12/'+Y,b,keep);
+}
+function priorDetail(Y,extra){
+ const n=extra.prior.n,b=el('div'),rows=[];
+ for(let k=8;k<=17;k++)if(extra.prior.c[k]!==''&&extra.prior.c[k]!=null)rows.push([COLN[k],fmt(n[k])]);
+ b.append(kvList(rows));
+ b.append(el('p',null,'Posisi total akhir tahun '+(Y-1)+', dipakai sebagai saldo awal tahun '+Y+'.'));
+ openModal('Tahun sebelumnya','Per 31/12/'+(Y-1),b);
+}
 function tiles(Y,gs,extra){
- const n=totalOf(gs,extra),box=$('tiles');box.textContent='';
- const T=[['Harga Perolehan 31/12/'+Y,n[11],'Penambahan '+Y+': '+rp(n[9])],
-  ['Akumulasi penyusutan 31/12/'+Y,n[16],'Penyusutan s/d '+(Y-1)+': '+rp(n[12])],
-  ['Nilai Buku 31/12/'+Y,n[17],'Nilai Buku awal '+Y+': '+rp(n[13])],
-  ['Penyusutan tahun '+Y,n[14],'Pengurangan '+Y+': '+rp(n[10])]];
- T.forEach(t=>{const d=el('div','tile');d.append(el('span',null,t[0]),el('b',null,rp(t[1])),el('em',null,t[2]));box.append(d)});
+ const n=totalOf(gs,extra),box=$('tiles'),hero=$('hero');box.textContent='';hero.textContent='';
+ const cnt=itemsOf(gs).length;
+ hero.append(el('span','lab','Total nilai buku per 31/12/'+Y+' · '+gs.length+' kelompok'),el('span','big',rp(n[17])));
+ const sub=el('span','sub');sub.append('dari ',el('code',null,String(cnt)),' aktiva · harga perolehan '+short(n[11])+' · akumulasi '+short(n[16]));hero.append(sub);
+ hero.onclick=()=>totalDetail(Y,gs,extra);
+ const T=[['Harga perolehan',n[11],'Penambahan '+Y+': '+short(n[9]),'#16a34a',11,false],
+  ['Akumulasi penyusutan',n[16],'Penyusutan s/d '+(Y-1)+': '+short(n[12]),'#d97706',16,false],
+  ['Penyusutan tahun '+Y,n[14],'Pengurangan akumulasi: '+short(n[15]),'#ea580c',14,false],
+  ['Nilai buku awal '+Y,n[13],'Nilai buku akhir: '+short(n[17]),'#2563eb',13,false]];
+ T.forEach(t=>{const d=el('button','card tile'+(t[5]?' alert':''));d.type='button';
+  const l=el('span','lab');const dot=el('i','dot');dot.style.background=t[3];l.append(dot,t[0]);
+  d.append(l,el('b',null,short(t[1])),el('em',null,t[2]));
+  d.onclick=()=>metricDetail(t[4],t[0],Y,gs,extra);box.append(d)});
 }
 function rekap(Y,gs,extra){
  const t=$('rekap');t.textContent='';
@@ -438,9 +596,10 @@ function rekap(Y,gs,extra){
  const base=gs.reduce((a,g)=>a+(g.sub?g.sub.n[17]:0),0)||1;
  gs.forEach(g=>{
   const n=g.sub?g.sub.n:new Array(21).fill(0);
-  const tr=el('tr');tr.append(el('td',null,g.title),el('td',null,fmt(n[11])),el('td',null,fmt(n[16])),el('td',null,fmt(n[17])));
-  const td=el('td');const pc=n[17]/base*100;td.append(pc.toFixed(1).replace('.',',')+'%');
-  const bar=el('span','bar2');bar.style.width=Math.max(2,Math.round(pc*0.8))+'px';td.append(bar);tr.append(td);tb.append(tr);
+  const tr=el('tr');tr.append(el('td',null,g.title),el('td','m',fmt(n[11])),el('td','m',fmt(n[16])),el('td','m',fmt(n[17])));
+  const td=el('td','m');const pc=n[17]/base*100;td.append(pc.toFixed(1).replace('.',',')+'%');
+  const bar=el('span','bar2');bar.style.width=Math.max(2,Math.round(pc*0.8))+'px';td.append(bar);tr.append(td);
+  clickable(tr,()=>groupDetail(g,Y));tb.append(tr);
  });
  t.append(tb);
 }
@@ -448,21 +607,15 @@ function chk(Y){
  const c=checks(state.years,state.edits,state.added,Y),box=$('chk');box.textContent='';
  const h=el('h2');h.append('Pemeriksaan hitung');
  h.append(el('span','chip '+(c.issues.length?'bad':'ok'),c.issues.length?c.issues.length+' catatan dari '+c.total+' uji':'Semua '+c.total+' uji lolos'));
- box.append(h);
- if(c.issues.length){const ul=el('ul');c.issues.forEach(m=>ul.append(el('li',null,m)));box.append(ul)}
+ box.append(h,el('p',null,'Klik untuk melihat rincian pemeriksaan.'));
  const sheetYear=!!state.years[Y];
- box.append(el('p',null,(sheetYear?'Angka di sheet dibandingkan dengan hitung ulang dari data dasarnya (s/d, Sisa, harga akhir, penyusutan, akumulasi, nilai buku, subtotal, total, baris Investasi dan Tahun sebelumnya). ':'')+'Saldo awal tahun ini dicocokkan dengan saldo akhir tahun sebelumnya. Toleransi pembulatan Rp'+TOL+'.'));
-}
-const EDIT={5:['F','Max',0],9:['J','Penambahan',1],10:['K','Pengurangan',1],15:['P','Pengurangan akumulasi',1],19:['T','Bulan perolehan',0]};
-function commitEdit(Y,key,f,val){
- const digits=String(val).replace(/[^\d-]/g,'');
- const E=state.edits[Y]=state.edits[Y]||{};
- const e=E[key]=E[key]||{};
- if(digits===''||isNaN(parseInt(digits,10)))delete e[f];
- else{let v=parseInt(digits,10);if(f==='T')v=Math.min(12,Math.max(1,v));if(f!=='P'&&f!=='T'&&f!=='F'&&v<0)v=0;e[f]=v}
- if(!Object.keys(e).length)delete E[key];
- if(!Object.keys(E).length)delete state.edits[Y];
- saveLocal();render();
+ box.onclick=()=>{
+  const b=el('div');
+  b.append(kvList([['Jumlah uji',String(c.total)],['Catatan',String(c.issues.length),c.issues.length?'t':'']]));
+  if(c.issues.length){b.append(el('h3',null,'Catatan'));const ul=el('ul');c.issues.forEach(m=>ul.append(el('li',null,m)));b.append(ul)}
+  b.append(el('p',null,(sheetYear?'Angka di sheet dibandingkan dengan hitung ulang dari data dasarnya (s/d, Sisa, harga akhir, penyusutan, akumulasi, nilai buku, subtotal, total, baris Investasi dan Tahun sebelumnya). ':'')+'Saldo awal tahun ini dicocokkan dengan saldo akhir tahun sebelumnya. Toleransi pembulatan Rp'+TOL+'.'));
+  openModal('Pemeriksaan hitung','Tahun data '+Y,b);
+ };
 }
 function table(Y,gs,extra){
  const T=$('ak');T.textContent='';
@@ -484,31 +637,16 @@ function table(Y,gs,extra){
  const tb=el('tbody');
  const q=state.q.trim().toLowerCase(),gi=state.grp,filtered=q||gi!=='';
  let shown=0;
- const addRow=(r,cls,label)=>{
-  const tr=el('tr',cls);
+ const addRow=(r,cls,label,fn)=>{
+  const tr=el('tr',cls);if(fn)clickable(tr,fn);
   for(let k=0;k<21;k++){
    let v=r.c[k],cl='';
-   const ed=false;
    if(k>=8&&k<=17){cl='n';if(v!==''){const x=r.n[k];if(x===0){v='–';cl+=' z'}else v=fmt(x)}}
    else if(k===0||k>=3&&k<=7||k>=19)cl='c';
    if(k===1&&label)v=label;
    if(k===0)cl+=' s1';if(k===1)cl+=' s2';
    const td=el('td',cl.trim());
-   if(ed){
-    const f=EDIT[k][0],money=EDIT[k][2];
-    const inp=el('input','ed '+(money?'m':'s'));inp.type='text';inp.inputMode='numeric';
-    inp.value=money?(r.n[k]?fmt(r.n[k]):'0'):(r.c[k]||'');
-    inp.setAttribute('aria-label',EDIT[k][1]+', '+r.c[1]);
-    inp.onfocus=()=>inp.select();
-    inp.onchange=()=>commitEdit(Y,r.key,f,inp.value);
-    inp.onkeydown=e=>{if(e.key==='Enter')inp.blur()};
-    td.append(inp);
-   }else td.textContent=v;
-   if(k===0&&r.added){
-    const x=el('button','del','×');x.type='button';x.title='Hapus aset yang ditambahkan';x.setAttribute('aria-label','Hapus '+r.c[1]);
-    x.onclick=()=>{state.added[Y]=(state.added[Y]||[]).filter(a=>a.key!==r.key);if(!state.added[Y].length)delete state.added[Y];if(state.edits[Y])delete state.edits[Y][r.key];saveLocal();render()};
-    td.append(x);
-   }
+   td.textContent=v;
    tr.append(td);
   }
   tb.append(tr);
@@ -519,16 +657,16 @@ function table(Y,gs,extra){
   const its=g.items.filter(r=>!q||r.c[1].toLowerCase().includes(q));
   if(!its.length)return;
   secRow(g.title);
-  its.forEach(r=>{addRow(r,'item');shown++});
-  if(!q&&g.sub)addRow(g.sub,'sub','Sub total');
+  its.forEach(r=>{addRow(r,'item',null,()=>itemDetail(r,Y));shown++});
+  if(!q&&g.sub)addRow(g.sub,'sub','Sub total',()=>groupDetail(g,Y));
  });
  if(!filtered){
-  if(extra.inv)addRow(extra.inv,'inv','Investasi');
-  if(extra.total)addRow(extra.total,'tot','TOTAL AKTIVA');
-  if(extra.prior)addRow(extra.prior,'prior','Tahun sebelumnya');
+  if(extra.inv)addRow(extra.inv,'inv','Investasi',()=>invDetail(Y,extra));
+  if(extra.total)addRow(extra.total,'tot','TOTAL AKTIVA',()=>totalDetail(Y,gs,extra));
+  if(extra.prior)addRow(extra.prior,'prior','Tahun sebelumnya',()=>priorDetail(Y,extra));
  }
  T.append(tb);
- $('note').textContent=shown+' baris aktiva ditampilkan. Harga Perolehan per 01/01/'+Y+' sama dengan posisi 31/12/'+(Y-1)+'. '+(state.years[Y]?'':'Tahun '+Y+' dihitung otomatis dari tahun '+(Y-1)+' (baris Investasi dibawa apa adanya). ')+'Aset baru: tambahkan di sheet dengan Tahun Data '+Y+'. Penyusutan: bangunan garis lurus 20 tahun, inventaris dan kendaraan saldo menurun 4 tahun.';
+ $('note').textContent=shown+' baris aktiva ditampilkan, klik baris untuk melihat rincian hitungannya. Harga Perolehan per 01/01/'+Y+' sama dengan posisi 31/12/'+(Y-1)+'. '+(state.years[Y]?'':'Tahun '+Y+' dihitung otomatis dari tahun '+(Y-1)+' (baris Investasi dibawa apa adanya). ')+'Aset baru: tambahkan di sheet dengan Tahun Data '+Y+'. Penyusutan: bangunan garis lurus 20 tahun, inventaris dan kendaraan saldo menurun 4 tahun.';
 }
 const SRV='Google Sheets',TOOLN='get_values',INPUT={spreadsheetId:SHEET_ID,range:RANGE};
 function digRows(x){
@@ -547,36 +685,58 @@ function liveMsg(e){
  return 'Gagal membaca sheet ('+(c||'tidak diketahui')+'), memakai salinan tersimpan';
 }
 let lastSig='',unwatch=null;
+state.sync=null;state.reason='';
+function setChip(kind,parts){
+ const ch=$('srcChip'),t=$('srcTxt');ch.className='live '+kind;t.textContent='';
+ parts.forEach(p=>{if(p&&p.b)t.append(el('b',null,p.b));else t.append(String(p))});
+}
+function refreshChip(){
+ if(state.src==='live'&&state.sync)setChip('',['Live · tersinkron ',{b:fmtTime(state.sync)},' · otomatis tiap 2 menit']);
+ else setChip('warn',['Salinan tersimpan '+state.when+(state.reason?' · '+state.reason:'')]);
+}
 function applyLive(result){
  const v=digRows(result&&result.payload!==undefined?result.payload:result);
  if(!v||!v.length)throw new Error('Data kosong');
- const sig=JSON.stringify(v);
- const first=state.src!=='live';
- if(sig!==lastSig||first){lastSig=sig;setData(v,'live','')}
+ const sig=JSON.stringify(v);state.sync=new Date();state.reason='';
+ if(sig!==lastSig||state.src!=='live'){lastSig=sig;setData(v,'live','')}else refreshChip();
 }
 function failChip(e){
- if(state.src==='live')return;
- const ch=$('srcChip');ch.textContent='Salinan tersimpan '+state.when+' · '+liveMsg(e);ch.className='chip warn';
+ state.reason=(e&&e.code==='capability_disabled')?'pembacaan langsung tidak aktif di tampilan ini':liveMsg(e);
+ if(state.src==='live'&&state.sync)setChip('warn',['Data terakhir ',{b:fmtTime(state.sync)},' · '+state.reason]);
+ else refreshChip();
 }
 async function startLive(){
  let mcp=null;
  try{mcp=(typeof claude!=='undefined'&&claude.use)?await claude.use('mcp'):null}catch(e){}
- if(!mcp){failChip({code:'capability_disabled'});$('srcChip').textContent='Salinan tersimpan '+state.when+' · pembacaan langsung tidak aktif di tampilan ini';return}
+ if(!mcp){failChip({code:'capability_disabled'});return}
  if(unwatch){unwatch();unwatch=null}
  unwatch=mcp.watchTool(SRV,TOOLN,INPUT,ev=>{
   if(ev.type==='data'){try{applyLive(ev.result)}catch(e){failChip({code:'bad_data'})}}
   else failChip(ev.error);
- },{refetchInterval:30000});
+ },{refetchInterval:120000});
 }
 async function reloadNow(){
- const btn=$('reload');btn.disabled=true;
+ const btn=$('reload');btn.disabled=true;btn.classList.add('spin');
  try{
   const mcp=(typeof claude!=='undefined'&&claude.use)?await claude.use('mcp'):null;
   if(!mcp)throw {code:'capability_disabled'};
   const r=await mcp.callTool(SRV,TOOLN,INPUT,{cache:{refresh:true}});
   applyLive(r);startLive();
- }catch(e){failChip(e);if(e&&e.code==='capability_disabled')$('srcChip').textContent='Salinan tersimpan '+state.when+' · pembacaan langsung tidak aktif di tampilan ini'}
- btn.disabled=false;
+ }catch(e){failChip(e)}
+ btn.disabled=false;btn.classList.remove('spin');
+}
+function statusPopup(){
+ const b=el('div'),live=state.src==='live';
+ b.append(kvList([
+  ['Status',live?'Live (terhubung ke sheet)':'Salinan tersimpan'],
+  ['Terakhir sinkron',live&&state.sync?fmtTime(state.sync):state.when||'–'],
+  ['Pembaruan otomatis','tiap 2 menit'],
+  ['Sumber','Google Sheet Aktiva, tab Gatsu'],
+  ['Rentang',RANGE],
+  ['Jumlah baris terbaca',String(((state.rows)||0))]]));
+ if(state.reason)b.append(el('p',null,'Catatan: '+state.reason+'.'));
+ b.append(el('p',null,'Tombol Refresh membaca ulang sheet saat itu juga. Data live hanya jalan jika halaman dibuka di claude.ai dengan konektor Google Sheets terhubung.'));
+ openModal('Status data','Sinkron dengan Google Sheet',b);
 }
 async function load(){
  const snap=JSON.parse($('snap').textContent);
@@ -584,6 +744,11 @@ async function load(){
  startLive();
 }
 $('reload').onclick=reloadNow;
+$('srcChip').onclick=statusPopup;
+$('dClose').onclick=()=>$('dlg').close();
+$('dBack').onclick=()=>{stack.pop();showTop()};
+$('dlg').addEventListener('click',e=>{if(e.target===$('dlg'))$('dlg').close()});
+$('dlg').addEventListener('close',()=>{stack.length=0});
 $('grp').onchange=e=>{state.grp=e.target.value;render()};
 $('q').oninput=e=>{state.q=e.target.value;render()};
 load();
