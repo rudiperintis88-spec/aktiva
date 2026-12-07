@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light only">
-<title>Aktiva</title>
+<title>Aktiva Tetap</title>
 <style>
 /* Laporan audit: pita judul, ringkasan, lalu tabel lebar dengan kolom nama yang menempel di kiri */
 :root{--bg:#fbfbfc;--surface:#fff;--ink:#111418;--muted:#6b7280;--line:#e5e7eb;--accent:#2563eb;--accent-soft:#e8effd;--head:#f3f4f6;--sub:#f7f8fa;--total:#111827;--total-ink:#fff;--warn:#8a5200;--warn-bg:#fdf0d9;--ok:#1d6b3a;--ok-bg:#e1f2e6;--edit:#fff6cc;--font:Inter,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;--serif:'Iowan Old Style','Palatino Linotype',Palatino,'Book Antiqua',Georgia,serif;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--red:#dc2626;--red-bg:#fef2f2;color-scheme:light}
@@ -31,7 +31,7 @@ body.locked>*:not(#lock){display:none!important}
 </style>
 </head>
 <body>
-<div id="lock"><form id="lockForm" autocomplete="off"><h2>Aktiva</h2><input id="lkUser" type="text" placeholder="Nama" aria-label="Nama" autocomplete="off"><div class="pw"><input id="lkPass" type="password" placeholder="Password" aria-label="Password" autocomplete="off"><button class="eye" id="lkEye" type="button" aria-label="Tampilkan password"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3.2"/></svg></button></div><div class="err" id="lkErr" role="alert"></div><button class="go" type="submit">Masuk</button></form></div>
+<div id="lock"><form id="lockForm" autocomplete="off"><h2>Aktiva Tetap</h2><input id="lkUser" type="text" placeholder="Nama" aria-label="Nama" autocomplete="off"><div class="pw"><input id="lkPass" type="password" placeholder="Password" aria-label="Password" autocomplete="off"><button class="eye" id="lkEye" type="button" aria-label="Tampilkan password"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3.2"/></svg></button></div><div class="err" id="lkErr" role="alert"></div><button class="go" type="submit">Masuk</button></form></div>
 <script>
 (function(){
  var H="2261f9cbd4491df979d82b0c560a70579419c1d0a5d739de2f05f1d5030ac99f",b=document.body;b.classList.add('locked');
@@ -157,7 +157,7 @@ body.locked>*:not(#lock){display:none!important}
 @media (max-width:700px){.top h1{font-size:30px}.srcbox{align-items:flex-start}.src{justify-content:flex-start}}
 </style>
 <div>
-<h1>Aktiva</h1>
+<h1>Aktiva Tetap</h1>
 <p id="perLine">Cabang Gatsu</p>
 </div>
 <div class="srcbox">
@@ -177,7 +177,7 @@ body.locked>*:not(#lock){display:none!important}
 .ind{min-width:360px}
 .ind-tabs{display:flex;gap:8px;position:relative;z-index:1;margin-bottom:-1px}
 .ind-tab{border:1px solid var(--line);border-top:3px solid var(--accent);border-bottom:0;background:var(--surface);color:var(--ink);border-radius:12px 12px 0 0;padding:11px 30px 10px;font-weight:600;font-size:17px;cursor:default;font-family:inherit}
-.ind-panel{border-top:1px solid var(--line)}
+.ind-panel{border-bottom:1px solid var(--line)}
 .years{display:flex;gap:0;flex-wrap:wrap;align-items:stretch}
 .yr{border:0;border-bottom:3px solid transparent;background:none;border-radius:0;padding:10px 22px 8px;cursor:pointer;font-weight:600;font-size:16px;color:var(--muted);text-align:center;margin-bottom:-1px;font-family:inherit}
 .yr small{display:block;font-weight:400;color:var(--muted);font-size:11px;margin-top:1px}
@@ -196,7 +196,7 @@ body.locked>*:not(#lock){display:none!important}
 .bar input{width:200px}
 </style>
 <section class="bar" aria-label="Pilihan tahun dan filter">
-<div class="ind"><div class="ind-tabs" role="tablist" aria-label="Cabang"><button class="ind-tab" type="button" role="tab" aria-selected="true">Gatsu</button></div><div class="ind-panel"><div class="years" id="years" role="group" aria-label="Tahun data"></div></div></div>
+<div class="ind"><div class="ind-panel"><div class="years" id="years" role="group" aria-label="Tahun data"></div></div></div>
 <span class="sp"></span>
 <div class="fgrp"><div class="frow"><div><label for="grp">Kelompok</label><br><select id="grp"></select></div>
 <div><label for="q">Cari aktiva</label><br><input id="q" type="search" placeholder="Nama aktiva"></div></div>
@@ -681,7 +681,7 @@ function render(){
  gsel.value=state.grp;
  genBox(Y,R);
  $('perLine').textContent='Cabang Gatsu · Per : 31-'+MON[11]+'-'+Y+' · Dalam Rupiah';
- $('srcLine').textContent='Sumber: Sheet Aktiva, tab Gatsu ('+itemsOf(gs).length+' aktiva)';
+ $('srcLine').textContent='Sumber: Aktiva, tab Gatsu ('+itemsOf(gs).length+' aktiva)';
  if(!rows.length){
   $('tiles').textContent='';$('rekap').textContent='';$('chk').textContent='';$('ak').textContent='';
   $('ak').append(el('div','empty-state','Belum ada data untuk tahun data '+Y+' dan tidak ada tahun sebelumnya yang bisa dipakai sebagai dasar hitungan.'));
@@ -1026,7 +1026,7 @@ async function exportXlsx(Y,R){
  const fill=c=>({type:'pattern',pattern:'solid',fgColor:{argb:c}});
  ws.getCell('A1').value='AKTIVA';ws.getCell('A1').font={name:AR,size:16,bold:true};
  ws.getCell('A2').value=perText(Y);ws.getCell('A2').font={name:AR,size:10,color:{argb:'FF000000'}};
- ws.getCell('A3').value='Sumber: Google Sheet Aktiva (tab Gatsu'+(state.years[Y]&&!state.sheetYears.has(String(Y))?' dan Update':'')+') · '+stamp();ws.getCell('A3').font={name:AR,size:9,italic:true,color:{argb:'FF000000'}};
+ ws.getCell('A3').value='Sumber: Aktiva (tab Gatsu'+(state.years[Y]&&!state.sheetYears.has(String(Y))?' dan Update':'')+') · '+stamp();ws.getCell('A3').font={name:AR,size:9,italic:true,color:{argb:'FF000000'}};
  const H=expHead(Y);
  [[5,H.top],[6,H.sub]].forEach(([rn,arr])=>{arr.forEach((v,i)=>{const c=ws.getCell(rn,i+1);if(v!=null)c.value=v;c.font={name:AR,size:9,bold:true,color:{argb:'FF000000'}};c.fill=fill('FFFFFFFF');c.alignment={horizontal:'center',vertical:'middle',wrapText:true};c.border=BD})});
  ws.getRow(5).height=30;ws.getRow(6).height=18;
