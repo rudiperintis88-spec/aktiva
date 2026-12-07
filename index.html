@@ -18,16 +18,16 @@ button,select,input{font:inherit;color:inherit}
 body.locked>*:not(#lock){display:none!important}
 #lock{position:fixed;inset:0;z-index:9999;background:var(--bg,#fff);display:flex;align-items:center;justify-content:center;padding:24px}
 #lock[hidden]{display:none}
-#lock form{width:100%;max-width:474px;display:flex;flex-direction:column;gap:16px}
-#lock h2{font-family:Georgia,'Times New Roman',serif;font-size:28px;text-align:center;margin:0 0 6px;color:var(--ink)}
-#lock input{width:100%;box-sizing:border-box;height:56px;border:1px solid #dbe3f3;background:var(--accent-soft);border-radius:16px;padding:0 52px;font-size:20px;text-align:center;color:var(--ink);font-family:Arial,sans-serif;outline:none}
+#lock form{width:100%;max-width:340px;display:flex;flex-direction:column;gap:12px}
+#lock h2{font-family:Georgia,'Times New Roman',serif;font-size:22px;text-align:center;margin:0 0 4px;color:var(--ink)}
+#lock input{width:100%;box-sizing:border-box;height:44px;border:1px solid #dbe3f3;background:var(--accent-soft);border-radius:12px;padding:0 42px;font-size:15px;text-align:center;color:var(--ink);font-family:Arial,sans-serif;outline:none}
 #lock input:focus{border-color:var(--accent)}
 #lock .pw{position:relative}
-#lock .eye{position:absolute;right:14px;top:50%;transform:translateY(-50%);border:0;background:none;cursor:pointer;color:#6b7280;padding:6px;display:flex}
-#lock .eye svg{width:28px;height:28px}
-#lock .go{height:54px;border:0;border-radius:16px;background:#2848d8;color:#fff;font-size:20px;font-weight:700;cursor:pointer;font-family:Arial,sans-serif}
+#lock .eye{position:absolute;right:10px;top:50%;transform:translateY(-50%);border:0;background:none;cursor:pointer;color:#6b7280;padding:6px;display:flex}
+#lock .eye svg{width:20px;height:20px}
+#lock .go{height:44px;border:0;border-radius:12px;background:#2848d8;color:#fff;font-size:15px;font-weight:700;cursor:pointer;font-family:Arial,sans-serif}
 #lock .go:hover{filter:brightness(1.08)}
-#lock .err{color:#b42318;text-align:center;font-size:15px;min-height:20px;margin:-6px 0}
+#lock .err{color:#b42318;text-align:center;font-size:13px;min-height:16px;margin:-4px 0}
 </style>
 </head>
 <body>
