@@ -737,6 +737,32 @@ function table(Y,gs,extra){
  T.append(tb);
  $('note').textContent=shown+' baris aktiva ditampilkan, klik baris untuk melihat rincian hitungannya. Harga Perolehan per 01/01/'+Y+' sama dengan posisi 31/12/'+(Y-1)+'. '+(state.sheetYears.has(String(Y))?'':'Tahun '+Y+' dihitung otomatis dari tahun '+(Y-1)+' (baris Investasi dibawa apa adanya). ')+'Aset baru: tambahkan di sheet dengan Tahun Data '+Y+'. Penyusutan: bangunan garis lurus 20 tahun, inventaris dan kendaraan saldo menurun 4 tahun.';
 }
+/* Sumber CSV (Terbitkan ke web). Kalau tab Update memakai gid lain, ganti angka gid di bawah. */
+const CSV_BASE='https://docs.google.com/spreadsheets/d/e/2PACX-1vTD5ILZaWa6_yyMNyU8fdpqoJROTA-Zy3x_r6OjUIIBg8DMSC6kupFXoj91Pf9Lehs11lna2QhscQjL/pub';
+const CSV_GATSU=CSV_BASE+'?output=csv',CSV_UPDATE=CSV_BASE+'?gid=39719141&single=true&output=csv';
+function parseCsv(t){
+ const rows=[];let r=[],f='',q=false;
+ for(let i=0;i<t.length;i++){const c=t[i];
+  if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}
+  else if(c==='"')q=true;
+  else if(c===','){r.push(f);f=''}
+  else if(c==='\n'||c==='\r'){if(c==='\r'&&t[i+1]==='\n')i++;r.push(f);rows.push(r);r=[];f=''}
+  else f+=c}
+ if(f!==''||r.length){r.push(f);rows.push(r)}
+ return rows;
+}
+async function getCsv(u){
+ const r=await fetch(u+(u.includes('?')?'&':'?')+'t='+Date.now(),{cache:'no-store'});
+ if(!r.ok)throw {code:'csv_'+r.status};
+ const t=await r.text();
+ if(/^\s*<(!doctype|html)/i.test(t))throw {code:'csv_html'};
+ return parseCsv(t);
+}
+async function pollCsv(){
+ const g=await getCsv(CSV_GATSU);
+ const u=await getCsv(CSV_UPDATE).catch(()=>null);
+ applyRows(g,'csv',new Date(),u||state.upd);
+}
 const SRV='Google Sheets',TOOLN='get_values',INPUT={spreadsheetId:SHEET_ID,range:RANGE},INPUT_U={spreadsheetId:SHEET_ID,range:'Update!A1:Z1000'};
 function digRows(x){
  if(typeof x==='string'){try{return digRows(JSON.parse(x))}catch(e){return null}}
@@ -760,7 +786,7 @@ function setChip(kind,parts){
  parts.forEach(p=>{if(p&&p.b)t.append(el('b',null,p.b));else t.append(String(p))});
 }
 function refreshChip(){
- if(state.src==='live'&&state.sync)setChip('',['Live · tersinkron ',{b:fmtTime(state.sync)},' · otomatis tiap 2 menit']);
+ if((state.src==='live'||state.src==='csv')&&state.sync)setChip('',['Live · tersinkron ',{b:fmtTime(state.sync)},' · otomatis tiap 2 menit']);
  else if(state.src==='file'&&state.sync)setChip('',['Otomatis · data sheet per ',{b:fmtTime(state.sync)},' · dicek tiap 2 menit']);
  else setChip('warn',['Salinan tersimpan '+state.when+(state.reason?' · '+state.reason:'')]);
 }
@@ -783,17 +809,19 @@ async function pollFile(){
 }
 function failChip(e){
  state.reason=(e&&e.code==='capability_disabled')?'pembacaan langsung tidak aktif di tampilan ini':liveMsg(e);
- if((state.src==='live'||state.src==='file')&&state.sync)setChip('warn',['Data terakhir ',{b:fmtTime(state.sync)},' · '+state.reason]);
+ if((state.src==='live'||state.src==='csv'||state.src==='file')&&state.sync)setChip('warn',['Data terakhir ',{b:fmtTime(state.sync)},' · '+state.reason]);
  else refreshChip();
 }
 /* window.claude baru dipasang oleh tampilan setelah halaman jalan: tunggu sampai 12 detik sebelum menyimpulkan tidak tersedia */
 async function getMcp(){
- for(let i=0;i<60&&typeof claude==='undefined';i++)await new Promise(r=>setTimeout(r,200));
+ const wait=(window.parent!==window)?60:3; /* di luar bingkai claude.ai (mis. Vercel) tidak ada konektor */
+ for(let i=0;i<wait&&typeof claude==='undefined';i++)await new Promise(r=>setTimeout(r,200));
  if(typeof claude==='undefined'||!claude.use)return null;
  try{return await claude.use('mcp')}catch(e){return null}
 }
 let timer=null,polling=false;
 let mode=null,mcpH=null;
+async function viaWeb(){try{await pollCsv();return}catch(e){}await pollFile()}
 async function pollNow(){
  if(polling)return;polling=true;document.body.classList.add('syncing');const t0=Date.now();
  try{
@@ -804,9 +832,9 @@ async function pollNow(){
     const [r,u]=await Promise.all([mcpH.callTool(SRV,TOOLN,INPUT,opt),mcpH.callTool(SRV,TOOLN,INPUT_U,opt).catch(()=>null)]);
     applyLive(r,u);
    }
-   catch(e){try{await pollFile()}catch(e2){throw e}}
+   catch(e){try{await viaWeb()}catch(e2){throw e}}
   }else{
-   try{await pollFile()}catch(e){throw {code:'capability_disabled'}}
+   try{await viaWeb()}catch(e){throw {code:'capability_disabled'}}
   }
  }catch(e){failChip(e)}
  const w=1000-(Date.now()-t0);if(w>0)await new Promise(r=>setTimeout(r,w));
@@ -819,7 +847,7 @@ async function startLive(){
   document.addEventListener('visibilitychange',()=>{if(!document.hidden&&(!state.sync||Date.now()-state.sync.getTime()>120000))pollNow()});
  }
  setChip('warn',['Salinan tersimpan '+state.when+' · menghubungkan ke sheet…']);
- pollFile().catch(()=>{});
+ viaWeb().catch(()=>{});
  await pollNow();
 }
 async function reloadNow(){
