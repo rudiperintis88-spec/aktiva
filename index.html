@@ -681,7 +681,7 @@ function render(){
  gsel.value=state.grp;
  genBox(Y,R);
  $('perLine').textContent='Cabang Gatsu · Per : 31-'+MON[11]+'-'+Y+' · Dalam Rupiah';
- $('srcLine').textContent='Sumber: Aktiva, tab Gatsu ('+itemsOf(gs).length+' aktiva)';
+ $('srcLine').textContent='Sumber: Aktiva, Gatsu ('+itemsOf(gs).length+' aktiva)';
  if(!rows.length){
   $('tiles').textContent='';$('rekap').textContent='';$('chk').textContent='';$('ak').textContent='';
   $('ak').append(el('div','empty-state','Belum ada data untuk tahun data '+Y+' dan tidak ada tahun sebelumnya yang bisa dipakai sebagai dasar hitungan.'));
