@@ -3,12 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light only">
 <title>Aktiva</title>
 <style>
 /* Laporan audit: pita judul, ringkasan, lalu tabel lebar dengan kolom nama yang menempel di kiri */
 :root{--bg:#fbfbfc;--surface:#fff;--ink:#111418;--muted:#6b7280;--line:#e5e7eb;--accent:#2563eb;--accent-soft:#e8effd;--head:#f3f4f6;--sub:#f7f8fa;--total:#111827;--total-ink:#fff;--warn:#8a5200;--warn-bg:#fdf0d9;--ok:#1d6b3a;--ok-bg:#e1f2e6;--edit:#fff6cc;--font:Inter,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;--serif:'Iowan Old Style','Palatino Linotype',Palatino,'Book Antiqua',Georgia,serif;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--red:#dc2626;--red-bg:#fef2f2;color-scheme:light}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f171b;--surface:#151f24;--ink:#e3eaed;--muted:#93a3ab;--line:#2a373e;--accent:#5cc0cc;--accent-soft:#17353a;--head:#1b2a30;--sub:#182429;--total:#0d2a30;--total-ink:#e3eaed;--warn:#f0b95a;--warn-bg:#2f2512;--ok:#7ccf98;--ok-bg:#16301f;--edit:#3a3414;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#0f171b;--surface:#151f24;--ink:#e3eaed;--muted:#93a3ab;--line:#2a373e;--accent:#5cc0cc;--accent-soft:#17353a;--head:#1b2a30;--sub:#182429;--total:#0d2a30;--total-ink:#e3eaed;--warn:#f0b95a;--warn-bg:#2f2512;--ok:#7ccf98;--ok-bg:#16301f;--edit:#3a3414;color-scheme:dark}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:400 14px/1.45 var(--font);font-variant-numeric:tabular-nums}
 h1,h2{text-wrap:balance;margin:0}
