@@ -177,7 +177,7 @@ body.locked>*:not(#lock){display:none!important}
 .ind{min-width:360px}
 .ind-tabs{display:flex;gap:8px;position:relative;z-index:1;margin-bottom:-1px}
 .ind-tab{border:1px solid var(--line);border-top:3px solid var(--accent);border-bottom:0;background:var(--surface);color:var(--ink);border-radius:12px 12px 0 0;padding:11px 30px 10px;font-weight:600;font-size:17px;cursor:default;font-family:inherit}
-.ind-panel{border-bottom:1px solid var(--line)}
+.ind-panel{border-top:1px solid var(--line)}
 .years{display:flex;gap:0;flex-wrap:wrap;align-items:stretch}
 .yr{border:0;border-bottom:3px solid transparent;background:none;border-radius:0;padding:10px 22px 8px;cursor:pointer;font-weight:600;font-size:16px;color:var(--muted);text-align:center;margin-bottom:-1px;font-family:inherit}
 .yr small{display:block;font-weight:400;color:var(--muted);font-size:11px;margin-top:1px}
@@ -196,7 +196,7 @@ body.locked>*:not(#lock){display:none!important}
 .bar input{width:200px}
 </style>
 <section class="bar" aria-label="Pilihan tahun dan filter">
-<div class="ind"><div class="ind-panel"><div class="years" id="years" role="group" aria-label="Tahun data"></div></div></div>
+<div class="ind"><div class="ind-tabs" role="tablist" aria-label="Cabang"><button class="ind-tab" type="button" role="tab" aria-selected="true">Gatsu</button></div><div class="ind-panel"><div class="years" id="years" role="group" aria-label="Tahun data"></div></div></div>
 <span class="sp"></span>
 <div class="fgrp"><div class="frow"><div><label for="grp">Kelompok</label><br><select id="grp"></select></div>
 <div><label for="q">Cari aktiva</label><br><input id="q" type="search" placeholder="Nama aktiva"></div></div>
