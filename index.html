@@ -184,6 +184,9 @@ body.locked>*:not(#lock){display:none!important}
 .yr[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
 .yr[aria-pressed="true"] small{color:#d7eef1}
 .yr.empty{border-style:dashed}
+.yr-sel{border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:8px 14px;font-weight:600;font-size:14px;cursor:pointer;align-self:stretch}
+.yr-sel[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.yr-sel:hover{border-color:var(--accent)}
 .sp{flex:1}
 .bar{align-items:flex-end}
 .bar select,.bar input{border:1px solid var(--line);background:var(--surface);border-radius:6px;padding:6px 10px;min-width:0}
@@ -645,12 +648,22 @@ function render(){
  const tw=$('tw'),sl=tw.scrollLeft,st=tw.scrollTop;
  const Y=+state.year;
  const yb=$('years');yb.textContent='';
- yearList().forEach(y=>{
+ const all=yearList(),recent=all.slice(-3),older=all.slice(0,-3).reverse();
+ const mk=y=>{
   const has=state.sheetYears.has(String(y));
   const b=el('button','yr');b.type='button';b.setAttribute('aria-pressed',String(y===Y));
   b.append(String(y));b.append(el('small',null,'per 31/12/'+y+(has?'':' · otomatis')));if(!has&&state.years[y])b.title='Dihitung otomatis dari data '+(y-1)+' ditambah aset baru di tab Update';
-  b.onclick=()=>{state.year=String(y);state.grp='';render()};yb.append(b);
- });
+  b.onclick=()=>{state.year=String(y);state.grp='';render()};return b;
+ };
+ if(older.length){
+  const sel=el('select','yr-sel');sel.setAttribute('aria-label','Tahun lainnya');
+  const o0=el('option',null,'Tahun lainnya');o0.value='';sel.append(o0);
+  older.forEach(y=>{const o=el('option',null,String(y));o.value=String(y);sel.append(o)});
+  const act=older.includes(Y);sel.value=act?String(Y):'';sel.setAttribute('aria-pressed',String(act));
+  sel.onchange=e=>{if(e.target.value){state.year=e.target.value;state.grp='';render()}};
+  yb.append(sel);
+ }
+ recent.forEach(y=>yb.append(mk(y)));
  const R=getRows(state.years,state.edits,state.added,Y),rows=R?R.rows:[];
  const {gs,extra}=groupsOf(rows);
  const gsel=$('grp');gsel.textContent='';
