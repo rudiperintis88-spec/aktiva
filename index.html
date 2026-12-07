@@ -75,29 +75,7 @@ button,select,input{font:inherit;color:inherit}
 <div class="gen" id="gen"></div>
 </section>
 
-<section id="addSec" aria-label="Tambah aset" hidden>
-<style>
-.add{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:10px 14px}
-.add summary{cursor:pointer;font-weight:600}
-.add .fg{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:10px}
-.add label{display:block;color:var(--muted);font-size:12px;margin-bottom:2px}
-.add input,.add select{width:100%;border:1px solid var(--line);background:var(--bg);border-radius:6px;padding:6px 8px}
-.add .ln{display:flex;gap:12px;align-items:center;margin-top:10px;flex-wrap:wrap}
-.add .ln p{margin:0;color:var(--muted);font-size:12px}
-.add .primary{background:var(--accent);border-color:var(--accent);color:#fff}
-</style>
-<details class="add"><summary>Tambah aset baru</summary>
-<div class="fg">
-<div><label for="aGrp">Kelompok</label><select id="aGrp"></select></div>
-<div><label for="aName">Nama aktiva</label><input id="aName" type="text"></div>
-<div><label for="aDate">Tanggal perolehan</label><input id="aDate" type="text" placeholder="dd/mm/yyyy"></div>
-<div><label for="aPrice">Harga perolehan</label><input id="aPrice" type="text" inputmode="numeric" placeholder="0"></div>
-<div><label for="aUnit">Unit</label><input id="aUnit" type="text" inputmode="numeric" value="1"></div>
-<div><label for="aMax">Masa manfaat (Max)</label><select id="aMax"><option value="">Otomatis</option><option value="4">4 tahun</option><option value="5">5 tahun</option><option value="20">20 tahun</option></select></div>
-</div>
-<div class="ln"><button class="btn primary" id="addGo" type="button">Tambah dan hitung</button><p id="aHint"></p><p id="aMsg" role="alert"></p></div>
-</details>
-</section>
+
 
 <section id="sumSec" aria-label="Ringkasan">
 <style>
@@ -380,7 +358,7 @@ const STORE='aktiva-perubahan-v3';
 function el(t,cls,txt){const e=document.createElement(t);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
 function saveLocal(){try{localStorage.setItem(STORE,JSON.stringify({edits:state.edits,added:state.added}))}catch(e){}}
 function loadLocal(){try{const j=JSON.parse(localStorage.getItem(STORE)||'null');if(j){state.edits=j.edits||{};state.added=j.added||{}}}catch(e){}}
-function hasChanges(Y){return Object.keys(state.edits[Y]||{}).length>0||(state.added[Y]||[]).length>0}
+function hasChanges(Y){return false}
 
 function setData(vals,src,when){
  state.years=parse(vals);state.src=src;state.when=when;
@@ -412,7 +390,7 @@ function render(){
  const o0=el('option',null,'Semua kelompok');o0.value='';gsel.append(o0);
  gs.forEach((g,i)=>{const o=el('option',null,g.title);o.value=String(i);gsel.append(o)});
  gsel.value=state.grp;
- genBox(Y,R);addBox(Y,gs,!!R);
+ genBox(Y,R);
  if(!rows.length){
   $('tiles').textContent='';$('rekap').textContent='';$('chk').textContent='';$('ak').textContent='';
   $('ak').append(el('div','empty-state','Belum ada data untuk tahun data '+Y+' dan tidak ada tahun sebelumnya yang bisa dipakai sebagai dasar hitungan.'));
@@ -442,30 +420,6 @@ function genBox(Y,R){
   act.append(rs);b.append(d,act);
  }
  b.append(ta);
-}
-function addBox(Y,gs,ok){
- const sec=$('addSec');sec.hidden=!ok;if(!ok)return;
- const sel=$('aGrp'),cur=sel.value;sel.textContent='';
- gs.forEach((g,i)=>{const o=el('option',null,g.title);o.value=String(i);sel.append(o)});
- if(cur&&+cur<gs.length)sel.value=cur;
- $('aHint').textContent='Tanggal perolehan harus di tahun '+Y+'.';
- $('addGo').onclick=()=>{
-  const msg=$('aMsg');msg.textContent='';
-  const gi=+sel.value,g=gs[gi];
-  const name=$('aName').value.trim(),ds=$('aDate').value.trim(),price=Math.round(pnum($('aPrice').value));
-  const ym=yrmon(ds,'');
-  if(!name){msg.textContent='Isi nama aktiva.';return}
-  if(!(price>0)){msg.textContent='Isi harga perolehan lebih dari 0.';return}
-  if(!ym.y||!ym.m||ym.m<1||ym.m>12||ym.y!==Y){msg.textContent='Tanggal perolehan harus berformat dd/mm/yyyy dan jatuh di tahun '+Y+'.';return}
-  const max=+$('aMax').value||(/BANGUNAN/i.test(g.title)?20:4);
-  const no=g.items.reduce((a,r)=>Math.max(a,+r.c[0]||0),0)+1;
-  const c=new Array(21).fill('');
-  c[0]=String(no);c[1]=name;c[2]=normDate(ds);c[3]=String(Math.max(1,Math.round(pnum($('aUnit').value))||1));c[4]=max===20?'':'I';c[18]=(g.items[0]&&g.items[0].c[18])||'Gatsu';c[19]=String(ym.m);c[20]=String(ym.y);
-  const arr=state.added[Y]=state.added[Y]||[];
-  arr.push({gi,key:(LETTERS[gi]||gi)+'-N'+Date.now().toString(36),c,F:max,T:ym.m,Yr:ym.y,J:price});
-  ['aName','aDate','aPrice'].forEach(i=>$(i).value='');
-  saveLocal();render();
- };
 }
 function totalOf(gs,extra){return extra.total.n}
 function tiles(Y,gs,extra){
@@ -534,7 +488,7 @@ function table(Y,gs,extra){
   const tr=el('tr',cls);
   for(let k=0;k<21;k++){
    let v=r.c[k],cl='';
-   const ed=r.kind==='item'&&EDIT[k]&&(k===9||k===10||k===15||r.hasMax);
+   const ed=false;
    if(k>=8&&k<=17){cl='n';if(v!==''){const x=r.n[k];if(x===0){v='–';cl+=' z'}else v=fmt(x)}}
    else if(k===0||k>=3&&k<=7||k>=19)cl='c';
    if(k===1&&label)v=label;
@@ -574,37 +528,64 @@ function table(Y,gs,extra){
   if(extra.prior)addRow(extra.prior,'prior','Tahun sebelumnya');
  }
  T.append(tb);
- $('note').textContent=shown+' baris aktiva ditampilkan. Sel berlatar kuning bisa diisi (tekan Enter atau pindah sel untuk menghitung ulang). Harga Perolehan per 01/01/'+Y+' sama dengan posisi 31/12/'+(Y-1)+'. '+(state.years[Y]?'':'Tahun '+Y+' dihitung otomatis dari tahun '+(Y-1)+' (baris Investasi dibawa apa adanya). ')+'Aset baru: pakai Tambah aset baru atau tambahkan di sheet dengan Tahun Data '+Y+'. Penyusutan: bangunan garis lurus 20 tahun, inventaris dan kendaraan saldo menurun 4 tahun.';
+ $('note').textContent=shown+' baris aktiva ditampilkan. Harga Perolehan per 01/01/'+Y+' sama dengan posisi 31/12/'+(Y-1)+'. '+(state.years[Y]?'':'Tahun '+Y+' dihitung otomatis dari tahun '+(Y-1)+' (baris Investasi dibawa apa adanya). ')+'Aset baru: tambahkan di sheet dengan Tahun Data '+Y+'. Penyusutan: bangunan garis lurus 20 tahun, inventaris dan kendaraan saldo menurun 4 tahun.';
 }
-async function liveRows(){
- if(typeof claude==='undefined'||!claude.use)throw new Error('Konektor tidak tersedia');
- const mcp=await claude.use('mcp');if(!mcp)throw new Error('Konektor tidak tersedia');
- const input={spreadsheetId:SHEET_ID,range:RANGE};let res;
- try{const s=await mcp.server('Google Sheets');res=await s.get_values(input)}
- catch(e){res=await mcp.callTool('Google Sheets','get_values',input)}
- let p=res&&res.payload!==undefined?res.payload:res;
- const dig=x=>{
-  if(typeof x==='string'){try{return dig(JSON.parse(x))}catch(e){return null}}
-  if(x&&Array.isArray(x.values))return x.values;
-  if(Array.isArray(x)){for(const it of x){const r=dig(it&&it.text!==undefined?it.text:it);if(r)return r}}
-  if(x&&x.content)return dig(x.content);
-  if(x&&x.structuredContent)return dig(x.structuredContent);
-  return null;
- };
- const v=dig(p);if(!v||!v.length)throw new Error('Data kosong');return v;
+const SRV='Google Sheets',TOOLN='get_values',INPUT={spreadsheetId:SHEET_ID,range:RANGE};
+function digRows(x){
+ if(typeof x==='string'){try{return digRows(JSON.parse(x))}catch(e){return null}}
+ if(x&&Array.isArray(x.values))return x.values;
+ if(Array.isArray(x)){for(const it of x){const r=digRows(it&&it.text!==undefined?it.text:it);if(r)return r}}
+ if(x&&x.structuredContent)return digRows(x.structuredContent);
+ if(x&&x.content)return digRows(x.content);
+ return null;
+}
+function liveMsg(e){
+ const c=e&&e.code;
+ if(c==='needs_reauth')return 'Hubungkan ulang Google Sheets di Pengaturan > Konektor';
+ if(c==='server_not_connected')return 'Tambahkan konektor Google Sheets di Pengaturan > Konektor';
+ if(c==='approval_required'||c==='consent_required'||c==='not_in_manifest')return 'Izinkan akses Google Sheets lalu klik Muat ulang dari sheet';
+ return 'Gagal membaca sheet ('+(c||'tidak diketahui')+'), memakai salinan tersimpan';
+}
+let lastSig='',unwatch=null;
+function applyLive(result){
+ const v=digRows(result&&result.payload!==undefined?result.payload:result);
+ if(!v||!v.length)throw new Error('Data kosong');
+ const sig=JSON.stringify(v);
+ const first=state.src!=='live';
+ if(sig!==lastSig||first){lastSig=sig;setData(v,'live','')}
+}
+function failChip(e){
+ if(state.src==='live')return;
+ const ch=$('srcChip');ch.textContent='Salinan tersimpan '+state.when+' · '+liveMsg(e);ch.className='chip warn';
+}
+async function startLive(){
+ let mcp=null;
+ try{mcp=(typeof claude!=='undefined'&&claude.use)?await claude.use('mcp'):null}catch(e){}
+ if(!mcp){failChip({code:'capability_disabled'});$('srcChip').textContent='Salinan tersimpan '+state.when+' · pembacaan langsung tidak aktif di tampilan ini';return}
+ if(unwatch){unwatch();unwatch=null}
+ unwatch=mcp.watchTool(SRV,TOOLN,INPUT,ev=>{
+  if(ev.type==='data'){try{applyLive(ev.result)}catch(e){failChip({code:'bad_data'})}}
+  else failChip(ev.error);
+ },{refetchInterval:30000});
+}
+async function reloadNow(){
+ const btn=$('reload');btn.disabled=true;
+ try{
+  const mcp=(typeof claude!=='undefined'&&claude.use)?await claude.use('mcp'):null;
+  if(!mcp)throw {code:'capability_disabled'};
+  const r=await mcp.callTool(SRV,TOOLN,INPUT,{cache:{refresh:true}});
+  applyLive(r);startLive();
+ }catch(e){failChip(e);if(e&&e.code==='capability_disabled')$('srcChip').textContent='Salinan tersimpan '+state.when+' · pembacaan langsung tidak aktif di tampilan ini'}
+ btn.disabled=false;
 }
 async function load(){
  const snap=JSON.parse($('snap').textContent);
  setData(snap.values,'snap',snap.date);
- try{
-  const v=await Promise.race([liveRows(),new Promise((_,j)=>setTimeout(()=>j(new Error('Waktu habis')),15000))]);
-  setData(v,'live','');
- }catch(e){/* tetap memakai salinan tersimpan */}
+ startLive();
 }
-$('reload').onclick=load;
+$('reload').onclick=reloadNow;
 $('grp').onchange=e=>{state.grp=e.target.value;render()};
 $('q').oninput=e=>{state.q=e.target.value;render()};
-loadLocal();
 load();
 </script>
 </body>
