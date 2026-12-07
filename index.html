@@ -897,10 +897,10 @@ async function exportXlsx(Y,R){
  W.forEach((w,i)=>ws.getColumn(i+1).width=w);
  const fill=c=>({type:'pattern',pattern:'solid',fgColor:{argb:c}});
  ws.getCell('A1').value='DAFTAR AKTIVA TETAP';ws.getCell('A1').font={name:AR,size:16,bold:true};
- ws.getCell('A2').value=perText(Y);ws.getCell('A2').font={name:AR,size:10,color:{argb:'FF6B7280'}};
- ws.getCell('A3').value='Sumber: Google Sheet Aktiva (tab Gatsu'+(state.years[Y]&&!state.sheetYears.has(String(Y))?' dan Update':'')+') · '+stamp();ws.getCell('A3').font={name:AR,size:9,italic:true,color:{argb:'FF9CA3AF'}};
+ ws.getCell('A2').value=perText(Y);ws.getCell('A2').font={name:AR,size:10,color:{argb:'FF000000'}};
+ ws.getCell('A3').value='Sumber: Google Sheet Aktiva (tab Gatsu'+(state.years[Y]&&!state.sheetYears.has(String(Y))?' dan Update':'')+') · '+stamp();ws.getCell('A3').font={name:AR,size:9,italic:true,color:{argb:'FF000000'}};
  const H=expHead(Y);
- [[5,H.top],[6,H.sub]].forEach(([rn,arr])=>{arr.forEach((v,i)=>{const c=ws.getCell(rn,i+1);if(v!=null)c.value=v;c.font={name:AR,size:9,bold:true,color:{argb:'FFFFFFFF'}};c.fill=fill('FF1F2937');c.alignment={horizontal:'center',vertical:'middle',wrapText:true};c.border=BD})});
+ [[5,H.top],[6,H.sub]].forEach(([rn,arr])=>{arr.forEach((v,i)=>{const c=ws.getCell(rn,i+1);if(v!=null)c.value=v;c.font={name:AR,size:9,bold:true,color:{argb:'FF000000'}};c.fill=fill('FFFFFFFF');c.alignment={horizontal:'center',vertical:'middle',wrapText:true};c.border=BD})});
  ws.getRow(5).height=30;ws.getRow(6).height=18;
  [1,2,3,4,9,10,11,12,13,14,18,19,20,21].forEach(c=>ws.mergeCells(5,c,6,c));
  ws.mergeCells(5,5,5,8);ws.mergeCells(5,15,5,17);
@@ -911,7 +911,7 @@ async function exportXlsx(Y,R){
  R.rows.forEach(row=>{
   const c=row.c,n=row.n;
   if(row.kind==='sec'){
-   ws.mergeCells(r,1,r,21);const x=ws.getCell(r,1);x.value=c[1];x.font={name:AR,size:10,bold:true,color:{argb:'FF2563EB'}};x.fill=fill('FFE8EFFD');x.alignment={vertical:'middle'};ws.getRow(r).height=20;
+   ws.mergeCells(r,1,r,21);const x=ws.getCell(r,1);x.value=c[1];x.font={name:AR,size:10,bold:true,color:{argb:'FF000000'}};x.fill=fill('FFFFFFFF');x.alignment={vertical:'middle'};ws.getRow(r).height=20;
    grp.push({title:c[1],first:r+1,last:r});first=r+1;r++;return;
   }
   if(row.kind==='item'){
@@ -927,26 +927,26 @@ async function exportXlsx(Y,R){
    ws.getCell(r,17).value={formula:`M${r}+O${r}-P${r}`,result:n[16]};
    ws.getCell(r,18).value={formula:`L${r}-Q${r}`,result:n[17]};
    ws.getCell(r,19).value=c[18]||null;ws.getCell(r,20).value=c[19]?+c[19]:null;ws.getCell(r,21).value=/^\d{4}$/.test(c[20])?+c[20]:(c[20]||null);ws.getCell(r,21).numFmt='0';
-   if(row.isNew){ws.getCell(r,2).font={name:AR,size:9,color:{argb:'FF15803D'},bold:true};ws.getCell(r,2).value=c[1]+' (baru)'}
+   if(row.isNew){ws.getCell(r,2).font={name:AR,size:9,color:{argb:'FF000000'}};ws.getCell(r,2).value=c[1]+' (baru)'}
    grp[grp.length-1].last=r;r++;return;
   }
   if(row.kind==='sub'){
-   styleRow(r,{font:{bold:true},fill:'FFF3F4F6'});
+   styleRow(r,{font:{bold:true},fill:'FFFFFFFF'});
    const g=grp[grp.length-1];ws.getCell(r,2).value='Sub total';
    for(let col=9;col<=18;col++){const L=colL(col);ws.getCell(r,col).value=g.last>=g.first?{formula:`SUM(${L}${g.first}:${L}${g.last})`,result:n[col-1]}:0}
    g.sub=r;subRows.push(r);r++;return;
   }
   if(row.kind==='inv'){
-   styleRow(r,{font:{bold:true},fill:'FFF9FAFB'});ws.getCell(r,2).value='Investasi';
+   styleRow(r,{font:{bold:true},fill:'FFFFFFFF'});ws.getCell(r,2).value='Investasi';
    for(let col=9;col<=18;col++)ws.getCell(r,col).value=n[col-1];r++;return;
   }
   if(row.kind==='total'){
-   styleRow(r,{font:{bold:true,color:{argb:'FFFFFFFF'}},fill:'FF111827'});ws.getCell(r,2).value='TOTAL AKTIVA';
+   styleRow(r,{font:{bold:true,color:{argb:'FF000000'}},fill:'FFFFFFFF'});ws.getCell(r,2).value='TOTAL AKTIVA';
    for(let col=9;col<=18;col++){const L=colL(col);ws.getCell(r,col).value={formula:subRows.map(x=>L+x).join('+')||'0',result:n[col-1]}}
    ws.getRow(r).height=20;grp.totalRow=r;r++;return;
   }
   if(row.kind==='prior'){
-   styleRow(r,{font:{italic:true,color:{argb:'FF6B7280'}}});ws.getCell(r,5).value=c[4]||'Thn Sebelumnya';ws.mergeCells(r,5,r,8);
+   styleRow(r,{font:{italic:true,color:{argb:'FF000000'}}});ws.getCell(r,5).value=c[4]||'Thn Sebelumnya';ws.mergeCells(r,5,r,8);
    for(let col=9;col<=18;col++){if(c[col-1]!==''&&c[col-1]!=null)ws.getCell(r,col).value=n[col-1]}r++;return;
   }
  });
@@ -955,8 +955,8 @@ async function exportXlsx(Y,R){
  const sm=wb.addWorksheet('Ringkasan',{views:[{showGridLines:false}],pageSetup:{orientation:'portrait',paperSize:9,fitToPage:true,fitToWidth:1,fitToHeight:0}});
  [34,19,19,19,12].forEach((w,i)=>sm.getColumn(i+1).width=w);
  sm.getCell('A1').value='RINGKASAN AKTIVA TETAP';sm.getCell('A1').font={name:AR,size:16,bold:true};
- sm.getCell('A2').value=perText(Y);sm.getCell('A2').font={name:AR,size:10,color:{argb:'FF6B7280'}};
- ['Kelompok','Harga Perolehan','Akumulasi Penyusutan','Nilai Buku','Porsi'].forEach((h,i)=>{const x=sm.getCell(4,i+1);x.value=h;x.font={name:AR,size:10,bold:true,color:{argb:'FFFFFFFF'}};x.fill=fill('FF1F2937');x.alignment={horizontal:i?'right':'left',vertical:'middle'};x.border=BD});
+ sm.getCell('A2').value=perText(Y);sm.getCell('A2').font={name:AR,size:10,color:{argb:'FF000000'}};
+ ['Kelompok','Harga Perolehan','Akumulasi Penyusutan','Nilai Buku','Porsi'].forEach((h,i)=>{const x=sm.getCell(4,i+1);x.value=h;x.font={name:AR,size:10,bold:true,color:{argb:'FF000000'}};x.fill=fill('FFFFFFFF');x.alignment={horizontal:i?'right':'left',vertical:'middle'};x.border=BD});
  const q="'"+SN+"'!";let sr=5;const gs=grp.filter(g=>g.sub),tot=grp.totalRow,fr=sr,lr=sr+gs.length-1;
  const gv=R.rows.filter(x=>x.kind==='sub');
  gs.forEach((g,i)=>{
@@ -968,9 +968,9 @@ async function exportXlsx(Y,R){
  });
  sm.getCell(sr,1).value='TOTAL';
  ['B','C','D'].forEach((L,i)=>{sm.getCell(sr,i+2).value={formula:`SUM(${L}${fr}:${L}${lr})`,result:0}});sm.getCell(sr,5).value={formula:`SUM(E${fr}:E${lr})`,result:1};
- for(let c=1;c<=5;c++){const x=sm.getCell(sr,c);x.font={name:AR,size:10,bold:true,color:{argb:'FFFFFFFF'}};x.fill=fill('FF111827');x.border=BD;if(c>1&&c<5)x.numFmt=NUM;if(c===5)x.numFmt='0.0%'}
- sm.getCell(sr+2,1).value='Total pada sheet "'+SN+'" (TOTAL AKTIVA)';sm.getCell(sr+2,1).font={name:AR,size:9,italic:true,color:{argb:'FF6B7280'}};
- sm.getCell(sr+2,4).value={formula:q+'R'+tot,result:0};sm.getCell(sr+2,4).numFmt=NUM;sm.getCell(sr+2,4).font={name:AR,size:9,italic:true,color:{argb:'FF6B7280'}};
+ for(let c=1;c<=5;c++){const x=sm.getCell(sr,c);x.font={name:AR,size:10,bold:true,color:{argb:'FF000000'}};x.fill=fill('FFFFFFFF');x.border=BD;if(c>1&&c<5)x.numFmt=NUM;if(c===5)x.numFmt='0.0%'}
+ sm.getCell(sr+2,1).value='Total pada sheet "'+SN+'" (TOTAL AKTIVA)';sm.getCell(sr+2,1).font={name:AR,size:9,italic:true,color:{argb:'FF000000'}};
+ sm.getCell(sr+2,4).value={formula:q+'R'+tot,result:0};sm.getCell(sr+2,4).numFmt=NUM;sm.getCell(sr+2,4).font={name:AR,size:9,italic:true,color:{argb:'FF000000'}};
  const buf=await wb.xlsx.writeBuffer();
  await saveBlob(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),'Daftar Aktiva Tetap '+Y+'.xlsx');
 }
@@ -992,7 +992,7 @@ async function exportPdf(Y,R){
  const sty=(o)=>o;
  R.rows.forEach(row=>{
   const c=row.c,n=row.n;
-  if(row.kind==='sec'){body.push([{content:c[1],colSpan:NC,styles:{fillColor:[232,239,253],textColor:[37,99,235],fontStyle:'bold',fontSize:7.5,cellPadding:{top:1.6,bottom:1.6,left:1.5,right:1}}}]);return}
+  if(row.kind==='sec'){body.push([{content:c[1],colSpan:NC,styles:{fillColor:[255,255,255],textColor:[0,0,0],fontStyle:'bold',fontSize:7.5,cellPadding:{top:1.6,bottom:1.6,left:1.5,right:1}}}]);return}
   const cells=[];
   for(let k=0;k<NC;k++){
    if(row.kind==='prior'&&k>=5&&k<=7)continue;
@@ -1003,10 +1003,10 @@ async function exportPdf(Y,R){
    if(k===1&&row.kind==='sub')v='Sub total';
    if(k===1&&row.kind==='total')v='TOTAL AKTIVA';
    if(k===1&&row.kind==='inv')v='Investasi';
-   if(row.kind==='sub'||row.kind==='inv'){st.fontStyle='bold';st.fillColor=[243,244,246]}
-   if(row.kind==='total'){st.fontStyle='bold';st.fillColor=[17,24,39];st.textColor=[255,255,255]}
-   if(row.kind==='prior'){st.fontStyle='italic';st.textColor=[107,114,128]}
-   if(row.kind==='item'&&row.isNew){st.fillColor=[240,253,244];if(k===1){st.textColor=[21,128,61];st.fontStyle='bold';v=v+' (baru)'}}
+   if(row.kind==='sub'||row.kind==='inv'){st.fontStyle='bold';st.fillColor=[255,255,255]}
+   if(row.kind==='total'){st.fontStyle='bold';st.fillColor=[255,255,255];st.textColor=[0,0,0]}
+   if(row.kind==='prior'){st.fontStyle='italic';st.textColor=[0,0,0]}
+   if(row.kind==='item'&&row.isNew){if(k===1){v=v+' (baru)'}}
    if(row.kind==='prior'&&k===4)v=c[4]||'Thn Sebelumnya';
    const cell={content:v,styles:st};if(row.kind==='prior'&&k===4)cell.colSpan=4;cells.push(cell);
   }
@@ -1015,16 +1015,16 @@ async function exportPdf(Y,R){
  const cw={0:7,1:60,2:17,3:7,4:7,5:7,6:9,7:7,8:21,9:19,10:19,11:21,12:21,13:21,14:19,15:19,16:21,17:21,18:14,19:10,20:10};
  const colStyles={};for(const k in cw)colStyles[k]={cellWidth:cw[k]};
  const drawHead=()=>{
-  doc.setFont('helvetica','bold');doc.setFontSize(14);doc.setTextColor(17,24,39);doc.text('DAFTAR AKTIVA TETAP',10,12);
-  doc.setFont('helvetica','normal');doc.setFontSize(8.5);doc.setTextColor(107,114,128);doc.text(perText(Y).replace(/·/g,'-'),10,17.5);
+  doc.setFont('helvetica','bold');doc.setFontSize(14);doc.setTextColor(0,0,0);doc.text('DAFTAR AKTIVA TETAP',10,12);
+  doc.setFont('helvetica','normal');doc.setFontSize(8.5);doc.setTextColor(0,0,0);doc.text(perText(Y).replace(/·/g,'-'),10,17.5);
  };
  doc.autoTable({head:[r1,r2],body,startY:21,theme:'grid',margin:{left:10,right:10,top:21,bottom:14},tableWidth:'wrap',
-  styles:{font:'helvetica',fontSize:6.4,cellPadding:{top:1,bottom:1,left:1.1,right:1.1},lineColor:[209,213,219],lineWidth:.1,textColor:[17,20,24],valign:'middle',overflow:'linebreak'},
-  headStyles:{fillColor:[31,41,55],textColor:[255,255,255],fontStyle:'bold',halign:'center',valign:'middle',fontSize:6.6},
+  styles:{font:'helvetica',fontSize:6.4,cellPadding:{top:1,bottom:1,left:1.1,right:1.1},lineColor:[120,120,120],lineWidth:.1,textColor:[0,0,0],valign:'middle',overflow:'linebreak'},
+  headStyles:{fillColor:[255,255,255],textColor:[0,0,0],fontStyle:'bold',halign:'center',valign:'middle',fontSize:6.6},
   columnStyles:colStyles,showHead:'everyPage',rowPageBreak:'avoid',
   didDrawPage:drawHead});
  const N=doc.getNumberOfPages();
- for(let i=1;i<=N;i++){doc.setPage(i);doc.setFont('helvetica','normal');doc.setFontSize(7.5);doc.setTextColor(107,114,128);
+ for(let i=1;i<=N;i++){doc.setPage(i);doc.setFont('helvetica','normal');doc.setFontSize(7.5);doc.setTextColor(0,0,0);
   const hh=doc.internal.pageSize.getHeight();
   doc.text(stamp().replace(/·/g,'-'),10,hh-6);doc.text('Halaman '+i+' dari '+N,W-10,hh-6,{align:'right'})}
  await saveBlob(doc.output('blob'),'Daftar Aktiva Tetap '+Y+'.pdf');
