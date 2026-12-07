@@ -40,7 +40,10 @@ button,select,input{font:inherit;color:inherit}
 .syncing .rf{opacity:.65;pointer-events:none}
 .syncing .rf .ico{background:#8fb0f5}
 @keyframes sp{to{transform:rotate(360deg)}}
-.exp{position:relative}
+.exp{display:flex;gap:12px;flex-wrap:wrap}
+.xb{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:12px;padding:10px 20px;font-size:16px;font-weight:500;cursor:pointer;font-family:inherit}
+.xb:hover{border-color:var(--accent);background:var(--accent-soft)}
+.xb[disabled]{opacity:.6;cursor:progress}
 .fgrp{display:flex;flex-direction:column;align-items:flex-end;gap:10px}
 .frow{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end}
 .fgrp .rf{padding:8px 16px 8px 10px;font-size:15px;border-radius:10px}
@@ -92,8 +95,7 @@ button,select,input{font:inherit;color:inherit}
 <span class="sp"></span>
 <div class="fgrp"><div class="frow"><div><label for="grp">Kelompok</label><br><select id="grp"></select></div>
 <div><label for="q">Cari aktiva</label><br><input id="q" type="search" placeholder="Nama aktiva"></div></div>
-<div class="exp"><button class="rf" id="expBtn" type="button" aria-haspopup="menu" aria-expanded="false"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg></span><span id="expTxt">Export</span><span aria-hidden="true">&#9662;</span></button>
-<div class="menu" id="expMenu" role="menu" hidden><button type="button" role="menuitem" data-f="xlsx"><b>Excel</b><small>.xlsx, berumus, siap dicetak</small></button><button type="button" role="menuitem" data-f="pdf"><b>PDF</b><small>A3 landscape, tabel rapi</small></button></div></div></div>
+<div class="exp"><button class="xb" type="button" data-f="pdf">&#10515; Export PDF</button><button class="xb" type="button" data-f="xlsx">&#10515; Export Excel</button></div></div>
 </section>
 
 <section id="genSec" aria-label="Data otomatis" hidden>
@@ -1027,12 +1029,10 @@ async function exportPdf(Y,R){
   doc.text(stamp().replace(/·/g,'-'),10,hh-6);doc.text('Halaman '+i+' dari '+N,W-10,hh-6,{align:'right'})}
  await saveBlob(doc.output('blob'),'Daftar Aktiva Tetap '+Y+'.pdf');
 }
-function closeMenu(){const m=$('expMenu');m.hidden=true;$('expBtn').setAttribute('aria-expanded','false')}
 async function doExport(f){
- closeMenu();
  const Y=+state.year,R=getRows(state.years,state.edits,state.added,Y);
  if(!R||!R.rows.length){toast('Belum ada data untuk diexport.');return}
- const btn=$('expBtn'),tx=$('expTxt');btn.disabled=true;tx.textContent='Menyiapkan…';btn.classList.add('syncing-x');
+ const bs=[...document.querySelectorAll('.xb')],cur=bs.find(x=>x.dataset.f===f),old=cur.innerHTML;bs.forEach(x=>x.disabled=true);cur.textContent='Menyiapkan…';
  try{
   if(f==='xlsx')await exportXlsx(Y,R);else await exportPdf(Y,R);
   toast((f==='xlsx'?'Excel':'PDF')+' tahun '+Y+' siap diunduh.');
@@ -1043,7 +1043,7 @@ async function doExport(f){
   else if(/^lib /.test(m))toast('Pustaka export tidak bisa dimuat. Periksa koneksi internet lalu coba lagi.',7000);
   else toast('Export gagal: '+(m||code||'tidak diketahui'),7000);
  }
- btn.disabled=false;tx.textContent='Export';btn.classList.remove('syncing-x');
+ bs.forEach(x=>x.disabled=false);cur.innerHTML=old;
 }
 async function load(){
  const snap=JSON.parse($('snap').textContent);
@@ -1051,10 +1051,7 @@ async function load(){
  startLive();
 }
 $('reload').onclick=reloadNow;
-$('expBtn').onclick=e=>{e.stopPropagation();const m=$('expMenu');m.hidden=!m.hidden;$('expBtn').setAttribute('aria-expanded',String(!m.hidden));if(!m.hidden)m.querySelector('button').focus()};
-$('expMenu').addEventListener('click',e=>{const b=e.target.closest('button[data-f]');if(b)doExport(b.dataset.f)});
-document.addEventListener('click',e=>{if(!e.target.closest('.exp'))closeMenu()});
-document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMenu()});
+document.querySelectorAll('.xb').forEach(b=>b.onclick=()=>doExport(b.dataset.f));
 $('dClose').onclick=()=>$('dlg').close();
 $('dBack').onclick=()=>{stack.pop();showTop()};
 $('dlg').addEventListener('click',e=>{if(e.target===$('dlg'))$('dlg').close()});
