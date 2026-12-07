@@ -648,13 +648,14 @@ function render(){
  const tw=$('tw'),sl=tw.scrollLeft,st=tw.scrollTop;
  const Y=+state.year;
  const yb=$('years');yb.textContent='';
- const all=yearList(),recent=all.slice(-3),older=all.slice(0,-3).reverse();
+ const all=yearList(),many=all.length>5,recent=many?all.slice(-3):all,older=many?all.slice(0,-3).reverse():[];
  const mk=y=>{
   const has=state.sheetYears.has(String(y));
   const b=el('button','yr');b.type='button';b.setAttribute('aria-pressed',String(y===Y));
   b.append(String(y));b.append(el('small',null,'per 31/12/'+y+(has?'':' · otomatis')));if(!has&&state.years[y])b.title='Dihitung otomatis dari data '+(y-1)+' ditambah aset baru di tab Update';
   b.onclick=()=>{state.year=String(y);state.grp='';render()};return b;
  };
+ recent.forEach(y=>yb.append(mk(y)));
  if(older.length){
   const sel=el('select','yr-sel');sel.setAttribute('aria-label','Tahun lainnya');
   const o0=el('option',null,'Tahun lainnya');o0.value='';sel.append(o0);
@@ -663,7 +664,6 @@ function render(){
   sel.onchange=e=>{if(e.target.value){state.year=e.target.value;state.grp='';render()}};
   yb.append(sel);
  }
- recent.forEach(y=>yb.append(mk(y)));
  const R=getRows(state.years,state.edits,state.added,Y),rows=R?R.rows:[];
  const {gs,extra}=groupsOf(rows);
  const gsel=$('grp');gsel.textContent='';
