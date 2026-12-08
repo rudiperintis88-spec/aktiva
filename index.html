@@ -401,7 +401,7 @@ function classify(r,map){
  else if(!A&&!B&&hasAmt)kind=c.slice(0,8).some(x=>/sebelum/i.test(x))?'prior':'sub';
  else if(/^\d+$/.test(A)&&B)kind='item';
  else if(B&&!A&&!hasAmt)kind='sec';
- return{kind,c,n,title:B};
+ if(kind==='item')c[1]=c[1].toUpperCase();return{kind,c,n,title:kind==='item'?c[1]:B};
 }
 let lastMap=null;
 function parse(vals){
@@ -440,7 +440,7 @@ function parseUpdate(vals){
  const section=(y,t)=>{if(last[y]!==t){secRow(y,t||'Inventaris Kantor');last[y]=t}};
  body.forEach(r=>{
   if(!r)return;const y=txt(r,yC);if(!/^\d{4}$/.test(y))return;
-  const a=txt(r,dC),name=txt(r,nameC);
+  const a=txt(r,dC),name=txt(r,nameC).toUpperCase();
   if(a&&!isDate(a)&&!name){sec=a;return}
   if(!isDate(a)||!name)return;
   section(y,sec);
