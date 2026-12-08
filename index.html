@@ -254,6 +254,7 @@ button.card:hover,.clk:hover{border-color:var(--accent)}
 .rekap tbody tr{cursor:pointer}
 .rekap tbody tr:hover td{background:var(--accent-soft)}
 .rekap tr:last-child td{border-bottom:0}
+.rekap tr.rtot td{font-weight:700;background:var(--sub);border-top:1px solid var(--line)}
 .rekap td.m{font-family:var(--mono);font-size:13px}
 .bar2{display:inline-block;height:6px;border-radius:3px;background:var(--accent);vertical-align:middle;margin-left:8px}
 </style>
@@ -821,17 +822,20 @@ function tiles(Y,gs,extra){
 }
 function rekap(Y,gs,extra){
  const t=$('rekap');t.textContent='';
- const h=el('tr');['Kelompok','Harga Perolehan','Akumulasi','Nilai Buku','Porsi Nilai Buku'].forEach(x=>h.append(el('th',null,x)));
+ const h=el('tr');['Kelompok','Harga Perolehan','Penyusutan '+Y+' (penambahan akumulasi)','Akumulasi','Nilai Buku','Porsi Nilai Buku'].forEach(x=>h.append(el('th',null,x)));
  const th=el('thead');th.append(h);t.append(th);
  const tb=el('tbody');
  const base=gs.reduce((a,g)=>a+(g.sub?g.sub.n[17]:0),0)||1;
  gs.forEach(g=>{
   const n=g.sub?g.sub.n:new Array(21).fill(0);
-  const tr=el('tr');tr.append(el('td',null,g.title),el('td','m',fmt(n[11])),el('td','m',fmt(n[16])),el('td','m',fmt(n[17])));
+  const tr=el('tr');tr.append(el('td',null,g.title),el('td','m',fmt(n[11])),el('td','m',fmt(n[14])),el('td','m',fmt(n[16])),el('td','m',fmt(n[17])));
   const td=el('td','m');const pc=n[17]/base*100;td.append(pc.toFixed(1).replace('.',',')+'%');
   const bar=el('span','bar2');bar.style.width=Math.max(2,Math.round(pc*0.8))+'px';td.append(bar);tr.append(td);
   clickable(tr,()=>groupDetail(g,Y));tb.append(tr);
  });
+ const tn=extra.total?extra.total.n:new Array(21).fill(0);
+ const tt=el('tr','rtot');tt.append(el('td',null,'TOTAL AKTIVA'),el('td','m',fmt(tn[11])),el('td','m',fmt(tn[14])),el('td','m',fmt(tn[16])),el('td','m',fmt(tn[17])),el('td','m',''));
+ clickable(tt,()=>totalDetail(Y,gs,extra));tb.append(tt);
  t.append(tb);
 }
 function chk(Y){
@@ -1115,24 +1119,24 @@ async function exportXlsx(Y,R){
  ws.autoFilter=undefined;
  /* Ringkasan */
  const sm=wb.addWorksheet('Ringkasan',{views:[{showGridLines:false}],pageSetup:{orientation:'portrait',paperSize:9,fitToPage:true,fitToWidth:1,fitToHeight:0}});
- [34,19,19,19,12].forEach((w,i)=>sm.getColumn(i+1).width=w);
+ [34,19,22,19,19,12].forEach((w,i)=>sm.getColumn(i+1).width=w);
  sm.getCell('A1').value='RINGKASAN AKTIVA';sm.getCell('A1').font={name:AR,size:16,bold:true};
  sm.getCell('A2').value=perText(Y);sm.getCell('A2').font={name:AR,size:10,color:{argb:'FF000000'}};
- ['Kelompok','Harga Perolehan','Akumulasi Penyusutan','Nilai Buku','Porsi'].forEach((h,i)=>{const x=sm.getCell(4,i+1);x.value=h;x.font={name:AR,size:10,bold:true,color:{argb:'FF000000'}};x.fill=fill('FFFFFFFF');x.alignment={horizontal:i?'right':'left',vertical:'middle'};x.border=BD});
+ ['Kelompok','Harga Perolehan','Penyusutan '+Y+' (Penambahan Akumulasi)','Akumulasi Penyusutan','Nilai Buku','Porsi'].forEach((h,i)=>{const x=sm.getCell(4,i+1);x.value=h;x.font={name:AR,size:10,bold:true,color:{argb:'FF000000'}};x.fill=fill('FFFFFFFF');x.alignment={horizontal:i?'right':'left',vertical:'middle'};x.border=BD});
  const q="'"+SN+"'!";let sr=5;const gs=grp.filter(g=>g.sub),tot=grp.totalRow,fr=sr,lr=sr+gs.length-1;
- const gv=R.rows.filter(x=>x.kind==='sub');
+ const gv=R.rows.filter(x=>x.kind==='sub'),tv=R.rows.find(x=>x.kind==='total'),tbase=gv.reduce((a,x)=>a+x.n[17],0)||1;
  gs.forEach((g,i)=>{
   sm.getCell(sr,1).value=g.title;
-  sm.getCell(sr,2).value={formula:q+'L'+g.sub,result:gv[i].n[11]};sm.getCell(sr,3).value={formula:q+'Q'+g.sub,result:gv[i].n[16]};sm.getCell(sr,4).value={formula:q+'R'+g.sub,result:gv[i].n[17]};
-  sm.getCell(sr,5).value={formula:`IF(D$${lr+1}=0,0,D${sr}/D$${lr+1})`,result:0};
-  for(let c=1;c<=5;c++){const x=sm.getCell(sr,c);x.font={name:AR,size:10};x.border=BD;if(c>1&&c<5)x.numFmt=NUM;if(c===5)x.numFmt='0.0%'}
+  sm.getCell(sr,2).value={formula:q+'L'+g.sub,result:gv[i].n[11]};sm.getCell(sr,3).value={formula:q+'O'+g.sub,result:gv[i].n[14]};sm.getCell(sr,4).value={formula:q+'Q'+g.sub,result:gv[i].n[16]};sm.getCell(sr,5).value={formula:q+'R'+g.sub,result:gv[i].n[17]};
+  sm.getCell(sr,6).value={formula:`IF(E$${lr+1}=0,0,E${sr}/E$${lr+1})`,result:gv[i].n[17]/tbase};
+  for(let c=1;c<=6;c++){const x=sm.getCell(sr,c);x.font={name:AR,size:10};x.border=BD;if(c>1&&c<6)x.numFmt=NUM;if(c===6)x.numFmt='0.0%'}
   sr++;
  });
  sm.getCell(sr,1).value='TOTAL';
- ['B','C','D'].forEach((L,i)=>{sm.getCell(sr,i+2).value={formula:`SUM(${L}${fr}:${L}${lr})`,result:0}});sm.getCell(sr,5).value={formula:`SUM(E${fr}:E${lr})`,result:1};
- for(let c=1;c<=5;c++){const x=sm.getCell(sr,c);x.font={name:AR,size:10,bold:true,color:{argb:'FF000000'}};x.fill=fill('FFFFFFFF');x.border=BD;if(c>1&&c<5)x.numFmt=NUM;if(c===5)x.numFmt='0.0%'}
- sm.getCell(sr+2,1).value='Total pada sheet "'+SN+'" (TOTAL AKTIVA)';sm.getCell(sr+2,1).font={name:AR,size:9,italic:true,color:{argb:'FF000000'}};
- sm.getCell(sr+2,4).value={formula:q+'R'+tot,result:0};sm.getCell(sr+2,4).numFmt=NUM;sm.getCell(sr+2,4).font={name:AR,size:9,italic:true,color:{argb:'FF000000'}};
+ [['B',11],['C',14],['D',16],['E',17]].forEach(([L,k],i)=>{sm.getCell(sr,i+2).value={formula:`SUM(${L}${fr}:${L}${lr})`,result:tv.n[k]}});sm.getCell(sr,6).value={formula:`SUM(F${fr}:F${lr})`,result:1};
+ for(let c=1;c<=6;c++){const x=sm.getCell(sr,c);x.font={name:AR,size:10,bold:true,color:{argb:'FF000000'}};x.fill=fill('FFFFFFFF');x.border=BD;if(c>1&&c<6)x.numFmt=NUM;if(c===6)x.numFmt='0.0%'}
+ sm.getCell(sr+2,1).value='Total pada sheet "'+SN+'" (TOTAL AKTIVA, Nilai Buku)';sm.getCell(sr+2,1).font={name:AR,size:9,italic:true,color:{argb:'FF000000'}};
+ sm.getCell(sr+2,5).value={formula:q+'R'+tot,result:tv.n[17]};sm.getCell(sr+2,5).numFmt=NUM;sm.getCell(sr+2,5).font={name:AR,size:9,italic:true,color:{argb:'FF000000'}};
  const buf=await wb.xlsx.writeBuffer();
  await saveBlob(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),'Aktiva '+Y+'.xlsx');
 }
