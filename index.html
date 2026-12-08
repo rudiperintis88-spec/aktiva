@@ -439,13 +439,16 @@ function parseUpdate(vals){
  const secRow=(y,t)=>{const c=new Array(21).fill('');c[1]=t;emit(y,{kind:'sec',c,n:[],title:t})};
  const section=(y,t)=>{if(last[y]!==t){secRow(y,t||'Inventaris Kantor');last[y]=t}};
  body.forEach(r=>{
-  if(!r)return;const y=txt(r,yC);if(!/^\d{4}$/.test(y))return;
+  if(!r)return;
   const a=txt(r,dC),name=txt(r,nameC).toUpperCase();
   if(a&&!isDate(a)&&!name){sec=a;return}
   if(!isDate(a)||!name)return;
+  /* tahun tab ditentukan dari tanggal di kolom Tahun Perolehan; bila kosong, dari kolom Data Tahun */
+  const per=txt(r,perC),acq=isDate(per)?normDate(per):normDate(a);
+  const y=isDate(per)?String(yrmon(acq,'').y):txt(r,yC);
+  if(!/^\d{4}$/.test(y))return;
   section(y,sec);
   const price=Math.round(pnum(txt(r,pC)));
-  const per=txt(r,perC),acq=isDate(per)?normDate(per):normDate(a); /* tanggal perolehan dari kolom Tahun Perolehan; bila kosong, pakai tanggal beli */
   /* Kenderaan: baris dengan nama sama (uang muka, pelunasan, dst) adalah 1 unit: digabung, harga dijumlahkan */
   const isVeh=/ken?d[ae]raan/i.test(sec),mk=y+'|'+sec+'|'+name.toLowerCase();
   if(isVeh&&seen[mk]){
