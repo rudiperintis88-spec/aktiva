@@ -563,9 +563,16 @@ function rowsOf(m){
   const c=new Array(21).fill('');c[1]='Sub total';for(const k in KIDX)c[KIDX[k]]=String(g.sub[k]);
   rows.push({kind:'sub',c,n:nArr(g.sub),title:'Sub total'});
  });
- if(m.inv)rows.push(m.inv);
  const tc=new Array(21).fill('');tc[1]='TOTAL AKTIVA';for(const k in KIDX)tc[KIDX[k]]=String(m.total[k]);
- rows.push({kind:'total',c:tc,n:nArr(m.total),title:'TOTAL AKTIVA'});
+ const tn=nArr(m.total);
+ rows.push({kind:'total',c:tc,n:tn,title:'TOTAL AKTIVA'});
+ if(m.inv){
+  rows.push(m.inv);
+  /* GRAND TOTAL = TOTAL AKTIVA + Investasi */
+  const gc=new Array(21).fill(''),gn=new Array(21).fill(0);gc[1]='GRAND TOTAL';
+  for(let k=8;k<=17;k++){gn[k]=tn[k]+(+m.inv.n[k]||0);gc[k]=String(gn[k])}
+  rows.push({kind:'grand',c:gc,n:gn,title:'GRAND TOTAL'});
+ }
  if(m.prior)rows.push(m.prior);
  return rows;
 }
@@ -760,6 +767,13 @@ function totalDetail(Y,gs,extra){
  b.append(metricTable(['Kelompok','Harga','Akumulasi','Nilai buku'],rows,x=>x.g?groupDetail(x.g,Y,true):invDetail(Y,extra,true),['TOTAL AKTIVA',fmt(n[11]),fmt(n[16]),fmt(n[17])]));
  openModal('Total aktiva','Per 31/12/'+Y,b);
 }
+function grandDetail(Y,extra,keep){
+ const t=extra.total.n,i=extra.inv?extra.inv.n:[],g=extra.grand.n,b=el('div'),rows=[];
+ [11,12,13,14,15,16,17].forEach(k=>{if(t[k]||i[k]||g[k])rows.push({cells:[COLN[k],fmt(t[k]),fmt(i[k]||0),fmt(g[k])]})});
+ b.append(el('p',null,'Grand total = Total aktiva + Investasi, dihitung per kolom.'));
+ b.append(metricTable(['Kolom','Total aktiva','Investasi','Grand total'],rows,null));
+ openModal('Grand total','Per 31/12/'+Y,b,keep);
+}
 function invDetail(Y,extra,keep){
  const n=extra.inv.n,b=el('div'),gap=n[11]-n[16]-n[17];
  b.append(kvList([['Harga perolehan',fmt(n[11])],['Akumulasi penyusutan',fmt(n[16])],['Nilai buku',fmt(n[17]),'t']]));
@@ -867,8 +881,9 @@ function table(Y,gs,extra){
   if(!q&&g.sub)addRow(g.sub,'sub','Sub total',()=>groupDetail(g,Y));
  });
  if(!filtered){
-  if(extra.inv)addRow(extra.inv,'inv','Investasi',()=>invDetail(Y,extra));
   if(extra.total)addRow(extra.total,'tot','TOTAL AKTIVA',()=>totalDetail(Y,gs,extra));
+  if(extra.inv)addRow(extra.inv,'inv','Investasi',()=>invDetail(Y,extra));
+  if(extra.grand)addRow(extra.grand,'tot','GRAND TOTAL',()=>grandDetail(Y,extra));
   if(extra.prior)addRow(extra.prior,'prior','Tahun sebelumnya',()=>priorDetail(Y,extra));
  }
  T.append(tb);
@@ -1069,7 +1084,12 @@ async function exportXlsx(Y,R){
   }
   if(row.kind==='inv'){
    styleRow(r,{font:{bold:true},fill:'FFFFFFFF'});ws.getCell(r,2).value='Investasi';
-   for(let col=9;col<=18;col++)ws.getCell(r,col).value=n[col-1];r++;return;
+   for(let col=9;col<=18;col++)ws.getCell(r,col).value=n[col-1];grp.invRow=r;r++;return;
+  }
+  if(row.kind==='grand'){
+   styleRow(r,{font:{bold:true,color:{argb:'FF000000'}},fill:'FFFFFFFF'});ws.getCell(r,2).value='GRAND TOTAL';
+   for(let col=9;col<=18;col++){const L=colL(col);ws.getCell(r,col).value={formula:`${L}${grp.totalRow}+${L}${grp.invRow}`,result:n[col-1]}}
+   ws.getRow(r).height=20;r++;return;
   }
   if(row.kind==='total'){
    styleRow(r,{font:{bold:true,color:{argb:'FF000000'}},fill:'FFFFFFFF'});ws.getCell(r,2).value='TOTAL AKTIVA';
@@ -1133,9 +1153,10 @@ async function exportPdf(Y,R){
    else st.halign='center';
    if(k===1&&row.kind==='sub')v='Sub total';
    if(k===1&&row.kind==='total')v='TOTAL AKTIVA';
+   if(k===1&&row.kind==='grand')v='GRAND TOTAL';
    if(k===1&&row.kind==='inv')v='Investasi';
    if(row.kind==='sub'||row.kind==='inv'){st.fontStyle='bold';st.fillColor=[255,255,255]}
-   if(row.kind==='total'){st.fontStyle='bold';st.fillColor=[255,255,255];st.textColor=[0,0,0]}
+   if(row.kind==='total'||row.kind==='grand'){st.fontStyle='bold';st.fillColor=[255,255,255];st.textColor=[0,0,0]}
    if(row.kind==='prior'){st.fontStyle='italic';st.textColor=[0,0,0]}
    if(row.kind==='item'&&row.isNew){if(k===1){v=v+' (baru)'}}
    if(row.kind==='prior'&&k===4)v=c[4]||'Thn Sebelumnya';
