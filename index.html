@@ -822,7 +822,7 @@ function tiles(Y,gs,extra){
 }
 function rekap(Y,gs,extra){
  const t=$('rekap');t.textContent='';
- const h=el('tr');['Kelompok','Harga Perolehan','Penyusutan '+Y+' (penambahan akumulasi)','Akumulasi','Nilai Buku','Porsi Nilai Buku'].forEach(x=>h.append(el('th',null,x)));
+ const h=el('tr');['Kelompok','Harga Perolehan','Penyusutan '+Y,'Akumulasi','Nilai Buku','Porsi Nilai Buku'].forEach(x=>h.append(el('th',null,x)));
  const th=el('thead');th.append(h);t.append(th);
  const tb=el('tbody');
  const base=gs.reduce((a,g)=>a+(g.sub?g.sub.n[17]:0),0)||1;
@@ -1122,7 +1122,7 @@ async function exportXlsx(Y,R){
  [34,19,22,19,19,12].forEach((w,i)=>sm.getColumn(i+1).width=w);
  sm.getCell('A1').value='RINGKASAN AKTIVA';sm.getCell('A1').font={name:AR,size:16,bold:true};
  sm.getCell('A2').value=perText(Y);sm.getCell('A2').font={name:AR,size:10,color:{argb:'FF000000'}};
- ['Kelompok','Harga Perolehan','Penyusutan '+Y+' (Penambahan Akumulasi)','Akumulasi Penyusutan','Nilai Buku','Porsi'].forEach((h,i)=>{const x=sm.getCell(4,i+1);x.value=h;x.font={name:AR,size:10,bold:true,color:{argb:'FF000000'}};x.fill=fill('FFFFFFFF');x.alignment={horizontal:i?'right':'left',vertical:'middle'};x.border=BD});
+ ['Kelompok','Harga Perolehan','Penyusutan '+Y,'Akumulasi Penyusutan','Nilai Buku','Porsi'].forEach((h,i)=>{const x=sm.getCell(4,i+1);x.value=h;x.font={name:AR,size:10,bold:true,color:{argb:'FF000000'}};x.fill=fill('FFFFFFFF');x.alignment={horizontal:i?'right':'left',vertical:'middle'};x.border=BD});
  const q="'"+SN+"'!";let sr=5;const gs=grp.filter(g=>g.sub),tot=grp.totalRow,fr=sr,lr=sr+gs.length-1;
  const gv=R.rows.filter(x=>x.kind==='sub'),tv=R.rows.find(x=>x.kind==='total'),tbase=gv.reduce((a,x)=>a+x.n[17],0)||1;
  gs.forEach((g,i)=>{
