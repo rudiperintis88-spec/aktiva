@@ -412,9 +412,11 @@ function parse(vals){
  let td=vals[hi].findIndex(x=>/^\s*tahun\s*data\s*$/i.test(x||''));if(td<0)td=22;
  cm.info.push({i:21,label:'Tahun Data',col:td,txt:vals[hi][td]||'',by:/tahun data/i.test(vals[hi][td]||'')});
  const years={};
+ /* bila kolom Tahun Data kosong, tahun diambil dari judul kolom (mis. Nilai Buku Per 31/12/2025) */
+ let hy='';for(const hr of [vals[hi],vals[hi+1]||[]]){for(const x of hr){const mm=String(x==null?'':x).match(/31\/12\/(\d{4})/);if(mm&&!hy)hy=mm[1]}}
  for(let i=hi+2;i<vals.length;i++){
   const r=vals[i];if(!r||!r.length)continue;
-  const y=String(r[td]==null?'':r[td]).trim();if(!/^\d{4}$/.test(y))continue;
+  let y=String(r[td]==null?'':r[td]).trim();if(!/^\d{4}$/.test(y))y=hy;if(!/^\d{4}$/.test(y))continue;
   const row=classify(r,cm.map);if(row.kind==='blank')continue;
   (years[y]=years[y]||[]).push(row);
  }
@@ -525,8 +527,7 @@ function overlay(p,tm){
  const base=rollFrom(p);base.overlay=true;
  tm.groups.forEach(tg=>{
   let gi=base.groups.findIndex(g=>normT(g.title)===normT(tg.title));
-  if(gi<0)gi=base.groups.findIndex(g=>/inventaris/i.test(g.title));
-  if(gi<0)return;
+  if(gi<0){base.groups.push({title:tg.title,let:'N'+base.groups.length,typedSub:null,items:[]});gi=base.groups.length-1}
   const bg=base.groups[gi];
   tg.items.forEach(r=>{
    const key=bg.let+'-'+r.c[0],ex=bg.items.find(i=>i.key===key);
