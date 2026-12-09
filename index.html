@@ -570,6 +570,7 @@ function rowsOf(m){
    c[5]=it.F?String(it.F):'';c[6]=it.F?String(it.v.G):'';c[7]=it.F?String(it.v.H):'';
    for(const k in KIDX)c[KIDX[k]]=String(it.v[k]);
    c[19]=it.T?String(it.T):(it.c[19]||'');
+   c[20]=it.Yr?String(it.Yr):(it.c[20]||'');
    rows.push({kind:'item',key:it.key,added:!!it.added,isNew:!!(it.upd||it.fromSheet),c,n:nArr(it.v),title:c[1],hasMax:!!it.F});
   });
   const c=new Array(21).fill('');c[1]='Sub total';for(const k in KIDX)c[KIDX[k]]=String(g.sub[k]);
@@ -1057,7 +1058,7 @@ async function exportXlsx(Y,R){
  const W=[6,46,13,6,6,6,8,6,17,15,15,17,17,17,15,15,17,17,11,7,8];
  W.forEach((w,i)=>ws.getColumn(i+1).width=w);
  const fill=c=>({type:'pattern',pattern:'solid',fgColor:{argb:c}});
- ws.getCell('A1').value='AKTIVA';ws.getCell('A1').font={name:AR,size:16,bold:true};
+ ws.getCell('A1').value='AKTIVA GATSU';ws.getCell('A1').font={name:AR,size:16,bold:true};
  ws.getCell('A2').value=perText(Y);ws.getCell('A2').font={name:AR,size:10,color:{argb:'FF000000'}};
  ws.getCell('A3').value='Sumber: Aktiva (tab Gatsu'+(state.years[Y]&&!state.sheetYears.has(String(Y))?' dan Update':'')+') · '+stamp();ws.getCell('A3').font={name:AR,size:9,italic:true,color:{argb:'FF000000'}};
  const H=expHead(Y);
@@ -1120,7 +1121,7 @@ async function exportXlsx(Y,R){
  /* Ringkasan */
  const sm=wb.addWorksheet('Ringkasan',{views:[{showGridLines:false}],pageSetup:{orientation:'portrait',paperSize:9,fitToPage:true,fitToWidth:1,fitToHeight:0}});
  [34,19,22,19,19,12].forEach((w,i)=>sm.getColumn(i+1).width=w);
- sm.getCell('A1').value='RINGKASAN AKTIVA';sm.getCell('A1').font={name:AR,size:16,bold:true};
+ sm.getCell('A1').value='RINGKASAN AKTIVA GATSU';sm.getCell('A1').font={name:AR,size:16,bold:true};
  sm.getCell('A2').value=perText(Y);sm.getCell('A2').font={name:AR,size:10,color:{argb:'FF000000'}};
  ['Kelompok','Harga Perolehan','Penyusutan '+Y,'Akumulasi Penyusutan','Nilai Buku','Porsi'].forEach((h,i)=>{const x=sm.getCell(4,i+1);x.value=h;x.font={name:AR,size:10,bold:true,color:{argb:'FF000000'}};x.fill=fill('FFFFFFFF');x.alignment={horizontal:i?'right':'left',vertical:'middle'};x.border=BD});
  const q="'"+SN+"'!";let sr=5;const gs=grp.filter(g=>g.sub),tot=grp.totalRow,fr=sr,lr=sr+gs.length-1;
@@ -1138,7 +1139,7 @@ async function exportXlsx(Y,R){
  sm.getCell(sr+2,1).value='Total pada sheet "'+SN+'" (TOTAL AKTIVA, Nilai Buku)';sm.getCell(sr+2,1).font={name:AR,size:9,italic:true,color:{argb:'FF000000'}};
  sm.getCell(sr+2,5).value={formula:q+'R'+tot,result:tv.n[17]};sm.getCell(sr+2,5).numFmt=NUM;sm.getCell(sr+2,5).font={name:AR,size:9,italic:true,color:{argb:'FF000000'}};
  const buf=await wb.xlsx.writeBuffer();
- await saveBlob(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),'Aktiva '+Y+'.xlsx');
+ await saveBlob(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),'Aktiva Gatsu '+Y+'.xlsx');
 }
 async function exportPdf(Y,R){
  await need('jspdf');await need('autotable');
@@ -1182,7 +1183,7 @@ async function exportPdf(Y,R){
  const cw={0:7,1:60,2:17,3:7,4:7,5:7,6:9,7:7,8:21,9:19,10:19,11:21,12:21,13:21,14:19,15:19,16:21,17:21,18:14,19:10,20:10};
  const colStyles={};for(const k in cw)colStyles[k]={cellWidth:cw[k]};
  const drawHead=()=>{
-  doc.setFont('helvetica','bold');doc.setFontSize(14);doc.setTextColor(0,0,0);doc.text('AKTIVA',10,12);
+  doc.setFont('helvetica','bold');doc.setFontSize(14);doc.setTextColor(0,0,0);doc.text('AKTIVA GATSU',10,12);
   doc.setFont('helvetica','normal');doc.setFontSize(8.5);doc.setTextColor(0,0,0);doc.text(perText(Y).replace(/·/g,'-'),10,17.5);
  };
  doc.autoTable({head:[r1,r2],body,startY:21,theme:'grid',margin:{left:10,right:10,top:21,bottom:14},tableWidth:'wrap',
@@ -1194,7 +1195,7 @@ async function exportPdf(Y,R){
  for(let i=1;i<=N;i++){doc.setPage(i);doc.setFont('helvetica','normal');doc.setFontSize(7.5);doc.setTextColor(0,0,0);
   const hh=doc.internal.pageSize.getHeight();
   doc.text(stamp().replace(/·/g,'-'),10,hh-6);doc.text('Halaman '+i+' dari '+N,W-10,hh-6,{align:'right'})}
- await saveBlob(doc.output('blob'),'Aktiva '+Y+'.pdf');
+ await saveBlob(doc.output('blob'),'Aktiva Gatsu '+Y+'.pdf');
 }
 async function doExport(f){
  const Y=+state.year,R=getRows(state.years,state.edits,state.added,Y);
