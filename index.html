@@ -1086,6 +1086,11 @@ async function exportXlsx(Y,R){
    ws.getCell(r,4).value=num(c[3]);ws.getCell(r,5).value=c[4]||null;ws.getCell(r,6).value=c[5]?+c[5]:null;ws.getCell(r,7).value=c[6]!==''?+c[6]:null;ws.getCell(r,8).value=c[7]!==''?+c[7]:null;
    [[9,8],[10,9],[11,10],[13,12],[15,14],[16,15]].forEach(([col,k])=>{ws.getCell(r,col).value=n[k]});
    ws.getCell(r,12).value={formula:`I${r}+J${r}-K${r}`,result:n[11]};
+   /* penyusutan tahun berjalan (O) dan Sisa (H) sebagai rumus; aturan sama dengan hitungan dashboard */
+   if(c[5]&&+c[5]>0){
+    ws.getCell(r,15).value={formula:`IF(F${r}=0,0,IF(G${r}=0,ROUND(IF(F${r}=20,L${r}/20,L${r}*0.5)*(13-MAX(T${r},1))/12,0),IF(N${r}>0,ROUND(IF(F${r}=20,MIN(L${r}/20,N${r}),IF(H${r}=1,N${r},IF(H${r}>1,N${r}*0.5,0))),0),0)))`,result:n[14]};
+    if(c[6]!==''&&+c[7]===+c[5]-+c[6])ws.getCell(r,8).value={formula:`F${r}-G${r}`,result:+c[7]};
+   }
    ws.getCell(r,14).value={formula:`L${r}-M${r}`,result:n[13]};
    ws.getCell(r,17).value={formula:`M${r}+O${r}-P${r}`,result:n[16]};
    ws.getCell(r,18).value={formula:`L${r}-Q${r}`,result:n[17]};
