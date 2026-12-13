@@ -857,8 +857,10 @@ function setData(raw,src,when){
  if(!names.length)throw new Error('Data kosong');
  names.sort((a,b)=>rank(a)-rank(b));
  state.branchNames=names.slice();
- if(names.length>1){
-  const all={},sy=new Set(),parts=names.map(n=>({label:n,years:state.byBranch[n]}));
+ const pn=names.filter(allowedBr);
+ if(pn.length>1){
+  /* tab Semua Cabang hanya menjumlahkan cabang yang boleh dilihat akun ini */
+  const all={},sy=new Set(),parts=pn.map(n=>({label:n,years:state.byBranch[n]}));
   parts.forEach(p=>{for(const y in p.years)all[y]=[];state.sheetYearsBy[p.label].forEach(y=>sy.add(y))});
   Object.defineProperty(all,'__parts',{value:parts,enumerable:false});
   state.byBranch[ALL]=all;state.sheetYearsBy[ALL]=sy;state.branchNames.unshift(ALL);
@@ -884,7 +886,8 @@ const BR_CODE=['gt','am','tr','fl','gh','gr','br'],BR_NAME=['Gatsu','Adam Malik'
 function sess(){return window.__sess||null}
 function parseAk(k){k=String(k||'');if(!k)return{all:true,cab:BR_CODE.slice(),semua:true,noexp:false};const m=k.split('|');return{all:false,cab:(m[0]||'').split(',').filter(Boolean),semua:(m[1]||'').split(',').indexOf('semua')>=0,noexp:m[2]==='noexp'}}
 function myAk(){const s=sess();return(!s||s.role==='admin')?parseAk(''):parseAk(s.akses)}
-function allowedTab(n){const a=myAk();if(n===ALL)return a.semua;const i=brRank(n);return i<BR_CODE.length&&a.cab.indexOf(BR_CODE[i])>=0}
+function allowedBr(n){const a=myAk(),i=brRank(n);return i<BR_CODE.length&&a.cab.indexOf(BR_CODE[i])>=0}
+function allowedTab(n){const a=myAk();if(n===ALL)return a.semua;return allowedBr(n)}
 function applyAcc(){const ub=$('uBar');if(ub)ub.style.display=(sess()&&sess().role==='admin')?'':'none';const nx=myAk().noexp,ex=document.querySelector('.exp'),xo=document.querySelector('label.xopt');if(ex)ex.style.display=nx?'none':'';if(xo)xo.style.display=nx?'none':''}
 function setView(v){state.view=v;$('mainWrap').classList.toggle('uview',v==='user');const o=$('uOpen');if(o){o.setAttribute('aria-pressed',String(v==='user'));o.textContent=v==='user'?'Tutup Kelola User':'Kelola User'}}
 function akText(k){const a=parseAk(k);if(a.all)return 'Semua';return a.cab.map(c=>BR_NAME[BR_CODE.indexOf(c)]||c).join(', ')+(a.semua?' · tab Semua Cabang':'')+(a.noexp?' · tanpa export':'')}
@@ -892,7 +895,7 @@ function akBuild(k){
  const a=parseAk(k),w=el('div','uak');
  const grp=(t,g,items)=>{const x=el('span','ug');x.append(el('b',null,t+':'));items.forEach(it=>{const lb=el('label','uc'),c=document.createElement('input');c.type='checkbox';c.value=it[0];c.dataset.g=g;c.checked=it[2];lb.append(c,document.createTextNode(it[1]));x.append(lb)});return x};
  w.append(grp('Cabang','cab',BR_CODE.map((c,i)=>[c,BR_NAME[i],a.cab.indexOf(c)>=0])));
- w.append(grp('Tab','tab',[['semua','Semua Cabang (gabungan)',a.semua]]));
+ w.append(grp('Tab','tab',[['semua','Semua Cabang (jumlah cabang yang dipilih)',a.semua]]));
  w.append(grp('Export','exp',[['exp','Boleh export Excel / PDF',!a.noexp]]));
  return w;
 }
@@ -1394,7 +1397,7 @@ async function exportXlsx(Y,R){
  const fill=c=>({type:'pattern',pattern:'solid',fgColor:{argb:c}});
  ws.getCell('A1').value='AKTIVA '+bname().toUpperCase();ws.getCell('A1').font={name:AR,size:16,bold:true};
  ws.getCell('A2').value=perText(Y);ws.getCell('A2').font={name:AR,size:10,color:{argb:'FF000000'}};
- ws.getCell('A3').value='Sumber: Aktiva ('+(bname()===ALL?'gabungan semua cabang':'tab '+bname())+(state.years[Y]&&!state.sheetYears.has(String(Y))?' dan Update':'')+') · '+stamp();ws.getCell('A3').font={name:AR,size:9,italic:true,color:{argb:'FF000000'}};
+ ws.getCell('A3').value='Sumber: Aktiva ('+(bname()===ALL?((state.byBranch[ALL].__parts||[]).length<BR_CODE.length?'gabungan cabang: '+(state.byBranch[ALL].__parts||[]).map(p=>p.label).join(', '):'gabungan semua cabang'):'tab '+bname())+(state.years[Y]&&!state.sheetYears.has(String(Y))?' dan Update':'')+') · '+stamp();ws.getCell('A3').font={name:AR,size:9,italic:true,color:{argb:'FF000000'}};
  const H=expHead(Y);
  [[5,H.top],[6,H.sub]].forEach(([rn,arr])=>{arr.forEach((v,i)=>{const c=ws.getCell(rn,i+1);if(v!=null)c.value=v;c.font={name:AR,size:9,bold:true,color:{argb:'FF000000'}};c.fill=fill('FFFFFFFF');c.alignment={horizontal:'center',vertical:'middle',wrapText:true};c.border=BD})});
  ws.getRow(5).height=30;ws.getRow(6).height=18;
