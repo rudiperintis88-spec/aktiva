@@ -207,8 +207,8 @@ body.locked>*:not(#lock){display:none!important}
 .bar{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
 .bar label{color:var(--muted);font-size:12px}
 .ind{min-width:360px}
-.ind-tabs{display:flex;gap:8px;position:relative;z-index:1;margin-bottom:-1px;overflow-x:auto;scrollbar-width:none}.ind-tabs::-webkit-scrollbar{display:none}.ind-tab{white-space:nowrap;flex:none}
-.ind-tab{border:1px solid var(--line);border-top:3px solid var(--accent);border-bottom:0;background:var(--surface);color:var(--ink);border-radius:12px 12px 0 0;padding:11px 30px 10px;font-weight:600;font-size:17px;cursor:default;font-family:inherit}
+.ind-tabs{display:flex;gap:6px;position:relative;z-index:1;margin-bottom:-1px;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;scrollbar-color:#c3c8d0 transparent}.ind-tabs::-webkit-scrollbar{height:6px}.ind-tabs::-webkit-scrollbar-thumb{background:#c3c8d0;border-radius:3px}.ind-tab{white-space:nowrap;flex:none}
+.ind-tab{border:1px solid var(--line);border-top:3px solid var(--accent);border-bottom:0;background:var(--surface);color:var(--ink);border-radius:10px 10px 0 0;padding:8px 16px 7px;font-weight:600;font-size:15px;cursor:default;font-family:inherit}
 .ind-tab[aria-selected=false]{background:var(--bg);color:var(--muted);border-top-color:var(--line);cursor:pointer}.ind-tab[aria-selected=false]:hover{color:var(--ink)}
 .ind-panel{border-top:1px solid var(--line)}
 .years{display:flex;gap:0;flex-wrap:wrap;align-items:stretch}
@@ -231,7 +231,7 @@ body.locked>*:not(#lock){display:none!important}
 <section class="bar" aria-label="Pilihan tahun dan filter">
 <div class="ind"><div class="ind-tabs" role="tablist" aria-label="Cabang" id="brTabs"></div><div class="ind-panel"><div class="years" id="years" role="group" aria-label="Tahun data"></div></div></div>
 <span class="sp"></span>
-<div class="fgrp"><div class="frow"><div><label for="grp">Kelompok</label><br><select id="grp"></select></div>
+<div class="fgrp"><div class="ubar" id="uBar" style="display:none"><button class="xb" id="uOpen" type="button" aria-pressed="false">Kelola User</button></div><div class="frow"><div><label for="grp">Kelompok</label><br><select id="grp"></select></div>
 <div><label for="q">Cari aktiva</label><br><input id="q" type="search" placeholder="Nama aktiva"></div></div>
 <label class="xopt" for="xAdd" title="Aktiva yang kolom Penambahan di bawah Akumulasi Penyusutan-nya kosong tidak ikut di-export. Subtotal dan total dihitung ulang dari baris yang di-export."><input type="checkbox" id="xAdd"><span>Hanya aktiva yang ada penyusutan <span id="xAddY"></span></span></label>
 <div class="exp"><button class="xb" type="button" data-f="pdf">&#10515; Export PDF</button><button class="xb" type="button" data-f="xlsx">&#10515; Export Excel</button></div></div>
@@ -384,7 +384,10 @@ table.ak{border-collapse:separate;border-spacing:0;min-width:1700px;width:100%}
 #userSec{display:none}
 .uview #userSec{display:block}
 .uview>section:not(.bar):not(#userSec){display:none!important}
-.uview .ind-panel,.uview .fgrp{display:none}
+.uview .ind-panel{display:none}
+.uview .fgrp>:not(.ubar){display:none}
+.ubar{display:flex;justify-content:flex-end}
+#uOpen[aria-pressed=true]{border-color:var(--accent);background:var(--accent-soft)}
 .uview .ind-tabs{margin-bottom:0;border-bottom:1px solid var(--line)}
 .uw{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:24px 28px;display:flex;flex-direction:column;gap:18px;font-size:16px}
 .urow{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
@@ -885,8 +888,8 @@ function sess(){return window.__sess||null}
 function parseAk(k){k=String(k||'');if(!k)return{all:true,cab:BR_CODE.slice(),semua:true,noexp:false};const m=k.split('|');return{all:false,cab:(m[0]||'').split(',').filter(Boolean),semua:(m[1]||'').split(',').indexOf('semua')>=0,noexp:m[2]==='noexp'}}
 function myAk(){const s=sess();return(!s||s.role==='admin')?parseAk(''):parseAk(s.akses)}
 function allowedTab(n){const a=myAk();if(n===ALL)return a.semua;const i=brRank(n);return i<BR_CODE.length&&a.cab.indexOf(BR_CODE[i])>=0}
-function applyAcc(){const nx=myAk().noexp,ex=document.querySelector('.exp'),xo=document.querySelector('label.xopt');if(ex)ex.style.display=nx?'none':'';if(xo)xo.style.display=nx?'none':''}
-function setView(v){state.view=v;$('mainWrap').classList.toggle('uview',v==='user')}
+function applyAcc(){const ub=$('uBar');if(ub)ub.style.display=(sess()&&sess().role==='admin')?'':'none';const nx=myAk().noexp,ex=document.querySelector('.exp'),xo=document.querySelector('label.xopt');if(ex)ex.style.display=nx?'none':'';if(xo)xo.style.display=nx?'none':''}
+function setView(v){state.view=v;$('mainWrap').classList.toggle('uview',v==='user');const o=$('uOpen');if(o){o.setAttribute('aria-pressed',String(v==='user'));o.textContent=v==='user'?'Tutup Kelola User':'Kelola User'}}
 function akText(k){const a=parseAk(k);if(a.all)return 'Semua';return a.cab.map(c=>BR_NAME[BR_CODE.indexOf(c)]||c).join(', ')+(a.semua?' · tab Semua Cabang':'')+(a.noexp?' · tanpa export':'')}
 function akBuild(k){
  const a=parseAk(k),w=el('div','uak');
@@ -968,7 +971,6 @@ async function userAdd(){
 function brTabs(){
  const bx=$('brTabs');bx.textContent='';
  state.branchNames.forEach(n=>{const b=el('button','ind-tab',n||'Aktiva');b.type='button';b.setAttribute('role','tab');b.setAttribute('aria-selected',String(n===state.branch&&state.view!=='user'));b.onclick=()=>{if(n===state.branch&&state.view!=='user')return;setView('');state.branch=n;state.grp='';selectBranch();render()};bx.append(b)});
- if(sess()&&sess().role==='admin'){const b=el('button','ind-tab','Kelola User');b.type='button';b.setAttribute('role','tab');b.setAttribute('aria-selected',String(state.view==='user'));b.onclick=()=>{if(state.view==='user')return;setView('user');brTabs();userLoad()};bx.append(b)}
 }
 function render(){
  const tw=$('tw'),sl=tw.scrollLeft,st=tw.scrollTop;
@@ -1572,8 +1574,8 @@ async function load(){
  state.raw=snap.sources;setData(snap.sources,'snap',snap.date);
  startLive();
 }
-$('reload').onclick=reloadNow;$('uReload').onclick=userLoad;$('uAdd').onclick=userAdd;
-document.querySelectorAll('.xb').forEach(b=>b.onclick=()=>doExport(b.dataset.f));
+$('reload').onclick=reloadNow;$('uReload').onclick=userLoad;$('uOpen').onclick=()=>{if(state.view==='user'){setView('');render()}else{setView('user');brTabs();userLoad()}};$('uAdd').onclick=userAdd;
+document.querySelectorAll('.xb[data-f]').forEach(b=>b.onclick=()=>doExport(b.dataset.f));
 $('dClose').onclick=()=>$('dlg').close();
 $('dBack').onclick=()=>{stack.pop();showTop()};
 $('dlg').addEventListener('click',e=>{if(e.target===$('dlg'))$('dlg').close()});
