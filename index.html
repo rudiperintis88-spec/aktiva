@@ -389,38 +389,35 @@ table.ak{border-collapse:separate;border-spacing:0;min-width:1700px;width:100%}
 .ubar{display:flex;justify-content:flex-end}
 #uOpen[aria-pressed=true]{border-color:var(--accent);background:var(--accent-soft)}
 .uview .ind-tabs{margin-bottom:0;border-bottom:1px solid var(--line)}
-.uw{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:24px 28px;display:flex;flex-direction:column;gap:18px;font-size:16px}
-.urow{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
-.uin{border:1px solid var(--line);border-radius:12px;padding:13px 16px;font-size:16px;background:var(--surface);min-width:0;font-family:inherit}
-#uName{width:274px;max-width:100%}
-#uPass{width:100%}
-.ubtn{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;padding:9px 18px;font-size:15px;cursor:pointer;font-family:inherit}
+.uw{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px 18px;display:flex;flex-direction:column;gap:12px;font-size:14px}
+.urow{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.uin{border:1px solid var(--line);border-radius:8px;padding:7px 11px;font-size:14px;background:var(--surface);min-width:0;font-family:inherit}
+#uName,#uPass{width:210px;max-width:100%}
+.ubtn{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px;padding:6px 12px;font-size:13px;cursor:pointer;font-family:inherit}
 .ubtn:hover{border-color:var(--accent)}
-.ubtn.dark{background:var(--total);color:var(--total-ink);border-color:var(--total);border-radius:12px;padding:13px 22px;font-size:16px;font-weight:600}
+.ubtn.dark{background:var(--total);color:var(--total-ink);border-color:var(--total);border-radius:8px;padding:7px 16px;font-size:14px;font-weight:600}
 .ubtn.dark:hover{opacity:.9}
 .ubtn.red{border-color:#fecaca;color:var(--red)}
 .ubtn[disabled]{opacity:.6;cursor:progress}
-.uak{display:flex;flex-wrap:wrap;gap:10px 26px;align-items:center}
-.ug{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center}
-.uc{display:inline-flex;align-items:center;gap:8px;cursor:pointer;color:var(--ink);font-size:16px}
-.uc input{width:20px;height:20px;margin:0;accent-color:var(--accent);cursor:pointer}
-.uw h3{margin:6px 0 0;font:700 19px var(--font)}
+.uak{display:flex;flex-wrap:wrap;gap:6px 20px;align-items:center}
+.ug{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}
+.uc{display:inline-flex;align-items:center;gap:6px;cursor:pointer;color:var(--ink);font-size:14px}
+.uc input{width:16px;height:16px;margin:0;accent-color:var(--accent);cursor:pointer}
+.uw h3{margin:4px 0 0;font:700 15px var(--font)}
 .utw{overflow-x:auto}
-.ut{border-collapse:collapse;width:100%;min-width:820px}
-.ut th{background:var(--head);text-align:left;padding:14px 16px;font-size:16px;border-bottom:1px solid var(--line)}
-.ut td{padding:14px 16px;border-bottom:1px solid var(--line);font-size:16px;vertical-align:middle}
+.ut{border-collapse:collapse;width:100%;min-width:720px}
+.ut th{background:var(--head);text-align:left;padding:8px 12px;font-size:13px;font-weight:600;border-bottom:1px solid var(--line)}
+.ut td{padding:8px 12px;border-bottom:1px solid var(--line);font-size:14px;vertical-align:middle}
 .ut td:nth-child(4),.ut td:nth-child(5){white-space:nowrap}
 .ut .st-ok{color:var(--ok);font-weight:700}.ut .st-off{color:var(--red);font-weight:700}
-.ut .acts{display:flex;gap:8px;flex-wrap:wrap}
-.umsg{font-size:15px;color:var(--ok)}.umsg.err{color:var(--red)}
-.uform{display:flex;flex-direction:column;gap:14px;min-width:min(520px,80vw)}
+.ut .acts{display:flex;gap:6px;flex-wrap:wrap}
+.umsg{font-size:13px;color:var(--ok)}.umsg.err{color:var(--red)}
+.uform{display:flex;flex-direction:column;gap:12px;min-width:min(440px,80vw)}
 </style>
 <section id="userSec" aria-label="Kelola user">
 <div class="uw">
 <div class="urow"><button class="ubtn dark" id="uReload" type="button">Muat ulang</button><span class="umsg" id="uMsg" role="status"></span></div>
-<div class="urow"><label for="uName"><b>Daftarkan user baru</b></label><input class="uin" id="uName" type="text" placeholder="Username" maxlength="40" autocomplete="off"></div>
-<input class="uin" id="uPass" type="password" placeholder="Password (min. 6 karakter)" autocomplete="new-password">
-<div><button class="ubtn dark" id="uAdd" type="button">Tambah</button></div>
+<div class="urow"><label for="uName"><b>Daftarkan user baru</b></label><input class="uin" id="uName" type="text" placeholder="Username" maxlength="40" autocomplete="off"><input class="uin" id="uPass" type="text" placeholder="Password (min. 6 karakter)" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="ubtn dark" id="uAdd" type="button">Tambah</button></div>
 <div id="uAk"></div>
 <h3 id="uCount">User terdaftar</h3>
 <div class="utw"><table class="ut"><thead><tr><th>No</th><th>Username</th><th>Status</th><th>Dibuat</th><th>Login terakhir</th><th>Akses</th><th>Aksi</th></tr></thead><tbody id="uBody"></tbody></table></div>
@@ -940,7 +937,7 @@ function userAkses(u){
  openModal('Atur akses',u.user,f);
 }
 function userReset(u){
- const f=el('div','uform'),inp=el('input','uin');inp.type='password';inp.placeholder='Password baru (min. 6 karakter)';inp.autocomplete='new-password';
+ const f=el('div','uform'),inp=el('input','uin');inp.type='text';inp.placeholder='Password baru (min. 6 karakter)';inp.autocomplete='off';inp.spellcheck=false;inp.autocapitalize='off';
  const er=el('div','umsg err'),sv=el('button','ubtn dark','Simpan');sv.type='button';f.append(inp,er,sv);
  sv.onclick=async()=>{
   if(inp.value.length<6){er.textContent='Password minimal 6 karakter.';return}
